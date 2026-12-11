@@ -1,0 +1,16 @@
+@inject Gifter.Mvc.Services.SiteAssets Assets
+<footer class="site-footer">
+    <a class="brand" asp-controller="Home" asp-action="Index">
+        @if (Assets.HasLogo)
+    {
+        <img src="~/assets/images/logo.svg" width="34" height="34" alt="">
+    }
+    else
+    {
+        <span class="brand-icon" data-icon="gift" aria-hidden="true"></span>
+    }
+        <span>Gifter<span class="brand-dot"></span>.</span>
+    </a>
+    <p>Món quà nhỏ - Thấu hiểu lớn</p>
+    <span>Được tạo bằng sự quan tâm<span class="brand-dot"></span></span>
+</footer>

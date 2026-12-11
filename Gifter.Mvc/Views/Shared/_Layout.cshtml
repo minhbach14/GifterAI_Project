@@ -1,0 +1,32 @@
+@inject Gifter.Mvc.Services.SiteAssets Assets
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="gifter-csrf" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+    <title>GIFTER | Free AI Gift Finder</title>
+    @if (Assets.HasIcon)
+    {
+        <link rel="icon" href="~/assets/images/icon.svg">
+    }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", required: false)
+    <script src="~/js/icon.js" asp-append-version="true" defer></script>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/header.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</head>
+<body>
+    <partial name="_Header" />
+    @RenderBody()
+    <partial name="_Footer" />
+    @await RenderSectionAsync("Dialogs", required: false)
+    <div id="toast" class="toast" role="status" hidden></div>
+    <noscript><p class="noscript">Bật JavaScript để gửi yêu cầu và xem gợi ý quà.</p></noscript>
+</body>
+</html>

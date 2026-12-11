@@ -1,0 +1,30 @@
+@model HomeViewModel
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
+}
+
+<main id="main-content"
+      data-avatar-url="@(Model.HasIcon ? Url.Content("~/assets/images/icon.svg") : "")"
+      data-request-timeout-ms="@Model.RequestTimeoutMs"
+      data-find-url="@Url.Action("Find", "Gifts")"
+      data-refine-url="@Url.Action("Refine", "Gifts")"
+      data-feedback-url="@Url.Action("Feedback", "Gifts")">
+    <partial name="_GiftFinder" model="Model" />
+    <partial name="_GiftResults" />
+    <partial name="_HowItWorks" />
+    <partial name="_ProductCardTemplate" />
+</main>
+
+
+@section Dialogs {
+    <partial name="_Dialogs" />
+}
+
+@section Scripts {
+    <script src="~/js/config.js" asp-append-version="true" defer></script>
+    <script src="~/js/utils.js" asp-append-version="true" defer></script>
+    <script src="~/js/gift-service.js" asp-append-version="true" defer></script>
+    <script src="~/js/product-card.js" asp-append-version="true" defer></script>
+    <script src="~/js/app.js" asp-append-version="true" defer></script>
+}

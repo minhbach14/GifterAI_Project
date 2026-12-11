@@ -1,0 +1,25 @@
+@* Template được Razor render một lần; JS clone sau khi API trả JSON. *@
+<template id="product-card-template">
+    <article class="product-card">
+        <div class="product-visual">
+            <div data-card-image></div>
+            <span class="product-badge" data-card-badge hidden><span data-icon="sparkles"></span> Phù hợp nhất</span>
+            <button class="save-gift" type="button" data-save="" aria-pressed="false"><span data-icon="heart"></span></button>
+        </div>
+        <div class="product-content">
+            <p class="product-category" data-card-category></p>
+            <h3 data-card-title></h3>
+            <p class="product-reason" data-card-reason></p>
+            <div class="product-tags" data-card-tags></div>
+            <p class="product-price" data-card-price></p>
+            <div class="offer-list" data-card-offers></div>
+        </div>
+    </article>
+</template>
+<template id="product-offer-template">
+    <a class="offer-link" target="_blank" rel="noopener noreferrer">
+        <span class="offer-info"><strong data-offer-platform></strong><span data-offer-name></span></span>
+        <span class="offer-price" data-offer-price></span>
+        <span data-icon="external" aria-hidden="true"></span>
+    </a>
+</template>

@@ -1,0 +1,35 @@
+@model GiftGuideViewModel
+<div id="panel-guide" class="guide-panel" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="guide-fields">
+        <div class="field">
+            <label for="recipient"><span>*</span>Bạn tặng cho ai?</label>
+            <select name="recipient" id="recipient">
+                <option value="">Chọn người nhận</option>
+                @foreach (var option in Model.Recipients) { <option value="@option.Value">@option.Label</option> }
+            </select>
+        </div>
+        <div class="field">
+            <label for="age">Độ tuổi</label>
+            <select name="age" id="age">
+                <option value="">Không giới hạn</option>
+                @foreach (var option in Model.Ages) { <option value="@option.Value">@option.Label</option> }
+            </select>
+        </div>
+        <div class="field">
+            <label for="occasion">Nhân dịp gì?</label>
+            <select name="occasion" id="occasion">
+                @foreach (var option in Model.Occasions) { <option value="@option.Value">@option.Label</option> }
+            </select>
+        </div>
+        <div class="field">
+            <label for="budget">Ngân sách</label>
+            <select name="budget" id="budget">
+                @foreach (var option in Model.Budgets) { <option value="@option.Value">@option.Label</option> }
+            </select>
+        </div>
+    </div>
+    <div class="field more-field">
+        <label for="more-about">Kể thêm một chút về họ</label>
+        <textarea name="details" id="more-about" rows="5" maxlength="1000" placeholder="Sở thích, tính cách, điều họ luôn nhắc đến…"></textarea>
+    </div>
+</div>

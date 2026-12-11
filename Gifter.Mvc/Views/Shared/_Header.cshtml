@@ -1,0 +1,29 @@
+@inject Gifter.Mvc.Services.SiteAssets Assets
+<header class="site-header" id="site-header">
+    <div class="header-inner">
+        <a asp-controller="Home" asp-action="Index" class="brand" aria-label="GIFTER — Trang chủ">
+            @if (Assets.HasLogo)
+            {
+                <img src="~/assets/images/logo.svg" alt="" width="42" height="42">
+            }
+            else
+            {
+                <span class="brand-icon" data-icon="gift" aria-hidden="true"></span>
+            }
+            <span>Gifter<span class="brand-dot">.</span><small>GIFTS WITH A LITTLE THOUGHT</small></span>
+        </a>
+        <button type="button" id="menu-toggle" class="menu-toggle" aria-controls="header-menu"
+                aria-expanded="false" aria-label="Mở menu"><span data-icon="menu"></span></button>
+        <div class="header-menu" id="header-menu">
+            <nav class="main-nav" aria-label="Điều hướng chính">
+                <a href="#how-it-works">Cách hoạt động</a>
+                <a href="#find-a-gift" class="active" aria-current="page">Tìm quà <span data-icon="sparkles"></span></a>
+                <button type="button" data-open-pricing>Chi phí</button>
+            </nav>
+            <div class="auth-actions">
+                <button type="button" class="login-link" data-auth="login">Đăng nhập</button>
+                <button type="button" class="button button-small" data-auth="signup">Đăng ký <span data-icon="arrow-right"></span></button>
+            </div>
+        </div>
+    </div>
+</header>

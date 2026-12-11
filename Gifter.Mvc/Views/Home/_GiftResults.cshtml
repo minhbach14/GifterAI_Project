@@ -1,0 +1,63 @@
+    <!-- Kết quả tìm gợi ý -->
+    <section id="results-section" class="results-section view-transition" hidden>
+        <div class="results-layout">
+            <aside class="refine-sidebar">
+                <div class="refine-heading">
+                    <span class="round-icon" data-icon="sliders"></span>
+                    <div>
+                        <span class="eyebrow small">THÊM MỘT CHÚT THẤU HIỂU</span>
+                        <h2>Câu hỏi tinh chỉnh</h2>
+                    </div>
+                </div>
+                <p>Vài lựa chọn nhỏ để món quà phù hợp hơn</p>
+                <form id="refine-form">
+                    <div id="refine-questions"></div>
+                    <p id="no-refine-questions" class="refine-empty" hidden>Bạn có thể chỉnh mô tả hoặc ngân sách để mở rộng kết quả.</p>
+                    <button class="button button-primary refine-submit" id="refine-button" type="submit">
+                        <span data-icon="sparkles"></span> Lọc gợi ý 
+                        <span data-icon="arrow-right"></span>
+                    </button>
+                    <button id="reset-refine" class="text-button reset-refine" type="button">Đặt lại lựa chọn</button>
+                </form>
+                <div class="refine-tip">
+                    <span data-icon="heart"></span>
+                    <p>
+                        Không cần hoàn hảo <br>Chỉ cần một chút quan tâm
+                    </p>
+                </div>
+            </aside>
+            <div class="results-main">
+                <div class="results-heading">
+                    <div>
+                        <span class="eyebrow small">GIFTER GỢI Ý GỬI NGƯỜI BẠN THƯƠNG</span>
+                        <h2 id="results-title">Những món quà dành riêng cho họ</h2>
+                        <p id="results-subtitle"></p>
+                    </div>
+                    <div class="sort-field">
+                        <label class="sr-only" for="sort-products">Sắp xếp gợi ý</label>
+                        <select id="sort-products">
+                            <option value="relevance">Phù hợp nhất</option>
+                            <option value="price-asc">Giá thấp đến cao</option>
+                            <option value="price-desc">Giá cao đến thấp</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="results-meta">
+                    <span id="result-count" role="status"></span>
+                </div>
+                <p id="refine-error" class="inline-error" role="alert" hidden></p>
+                <div id="product-grid" class="product-grid"></div>
+                <div id="empty-results" class="empty-results" hidden>
+                    <span data-icon="gift"></span>
+                    <h3>Chưa tìm thấy món quà vừa ý</h3>
+                    <p>Bạn có thể mở rộng ngân sách trong phần mô tả hoặc bỏ bớt lựa chọn tinh chỉnh.</p>
+                    <button id="clear-filters" type="button" class="button button-outline">Bỏ bộ lọc</button>
+                </div>
+                <p class="merchant-note" id="merchant-note">
+                    <span data-icon="external"></span>
+                    <span id="merchant-description">Bạn có thể kiểm tra lại giá và tình trạng tại nơi bán.</span>
+                </p>
+            </div>
+        </div>
+    </section>
+

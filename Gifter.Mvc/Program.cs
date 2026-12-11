@@ -1,0 +1,129 @@
+using System.Threading.RateLimiting;
+using Gifter.Mvc.Data;
+using Gifter.Mvc.Services;
+using Gifter.Mvc.Services.ProductSearch;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+var configuration = builder.Configuration;
+
+// Thư mục dữ liệu của ứng dụng
+var dataPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+Directory.CreateDirectory(dataPath);
+
+// MVC và bảo mật
+builder.Services.AddControllersWithViews();
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-Gifter-CSRF");
+builder.Services.AddDataProtection()
+    .SetApplicationName("Gifter.Mvc")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataPath, "keys")));
+
+// SQLite
+var sqliteConnection = new SqliteConnectionStringBuilder(
+    configuration.GetConnectionString("GifterSqlite"));
+
+sqliteConnection.DataSource = Path.GetFullPath(
+    sqliteConnection.DataSource,
+    builder.Environment.ContentRootPath);
+
+builder.Services.AddDbContext<SqliteGifterContext>(
+    options => options.UseSqlite(sqliteConnection.ToString()));
+
+builder.Services.AddScoped<GifterContext>(
+    services => services.GetRequiredService<SqliteGifterContext>());
+
+// Các service dùng chung
+builder.Services.AddScoped<GiftStore>();
+builder.Services.AddSingleton<BrowserIdentity>();
+builder.Services.AddSingleton<SiteAssets>();
+builder.Services.AddMemoryCache();
+
+// Tiki: sử dụng HttpClient riêng
+builder.Services.AddHttpClient<TikiSearch>(client =>
+{
+    client.BaseAddress = new Uri("https://tiki.vn/");
+    client.Timeout = TimeSpan.FromSeconds(7);
+    client.MaxResponseContentBufferSize = 3 * 1024 * 1024;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("Gifter/1.0");
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    AllowAutoRedirect = false,
+    UseCookies = false,
+    MaxConnectionsPerServer = 4
+});
+
+builder.Services.AddTransient<IProductSearchProvider>(
+    sp => sp.GetRequiredService<TikiSearch>());
+
+// SearchAPI Client dùng chung cho Lazada và TikTok Shop
+builder.Services.AddHttpClient<SearchApiClient>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(
+        Math.Clamp(configuration.GetValue("SearchApi:TimeoutSeconds", 20), 2, 60));
+    client.MaxResponseContentBufferSize = 3 * 1024 * 1024;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("Gifter/1.0");
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    AllowAutoRedirect = false,
+    UseCookies = false,
+    MaxConnectionsPerServer = 4
+});
+
+// Đăng ký các provider sử dụng SearchAPI Client
+builder.Services.AddTransient<IProductSearchProvider, TikTokSearch>();
+builder.Services.AddTransient<IProductSearchProvider, LazadaSearch>();
+
+// Service điều phối tìm kiếm và gợi ý quà tặng
+builder.Services.AddScoped<ProductSearchService>();
+builder.Services.AddScoped<GiftAdvisor>();
+
+// Gemini AI
+builder.Services.AddOptions<GeminiOptions>().BindConfiguration("Gemini");
+builder.Services.AddHttpClient<GeminiClient>(client =>
+{
+    client.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+    client.Timeout = Timeout.InfiniteTimeSpan;
+});
+
+// Giới hạn số yêu cầu gợi ý quà tặng
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("gift-search", context =>
+    {
+        var identity = context.RequestServices
+            .GetRequiredService<BrowserIdentity>().Read(context);
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            identity ?? "anonymous", _ => new()
+            {
+                PermitLimit = 8,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+    });
+});
+
+var app = builder.Build();
+
+// Middleware
+app.UseExceptionHandler(error => error.Run(async context =>
+{
+    await Results.Problem(
+        title: "Gifter tạm thời không thể xử lý yêu cầu.",
+        statusCode: StatusCodes.Status500InternalServerError).ExecuteAsync(context);
+}));
+
+app.UseStaticFiles();
+app.UseRouting();
+app.UseRateLimiter();
+
+// Routing
+app.MapControllers();
+app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
+
+await app.RunAsync();

@@ -1,0 +1,48 @@
+<!-- Popup Login/Signup -->
+<dialog id="auth-dialog" class="modal" aria-labelledby="auth-title">
+    <button class="modal-close" type="button" aria-label="Đóng" data-close-dialog>
+        <span data-icon="close"></span>
+    </button>
+    <span class="modal-mark"></span>
+    <p class="eyebrow small">CHÀO BẠN, ĐẾN VỚI GIFTER</p>
+    <h2 id="auth-title">Mừng bạn quay lại</h2>
+    <p id="auth-description"> Giao diện tài khoản đang được chuẩn bị. Bạn vẫn có thể tìm quà mà không cần đăng nhập.</p>
+    <form id="auth-form">
+        <div class="field" id="name-field" hidden>
+            <label for="auth-name">Tên của bạn</label>
+            <input type="text" id="auth-name" autocomplete="name" maxlength="60">
+        </div>
+        <div class="field">
+            <label for="auth-email">Email</label>
+            <input type="email" id="auth-email" autocomplete="email" placeholder="ban@@example.com" required>
+        </div>
+        <div class="field">
+            <label for="auth-password">Mật khẩu</label>
+            <input type="password" id="auth-password" minlength="8" autocomplete="current-password" placeholder="Tối thiểu 8 ký tự" required>
+        </div>
+        <p class="auth-notice">Bản Demo: chưa xác thực và không lưu email hoặc mật khẩu.</p>
+        <p id="auth-message" class="auth-message" role="status" hidden></p>
+        <button type="submit" class="button button-primary" id="auth-submit">Xem thử đăng nhập</button>
+    </form>
+    <button type="button" id="auth-switch" class="text-button">Chưa có tài khoản? Đăng ký</button>
+</dialog>
+
+<!-- Subscription Popup -->
+<dialog id="pricing-dialog" class="modal pricing-modal" aria-labelledby="pricing-title">
+    <button type="button" class="modal-close" aria-label="Đóng" data-close-dialog>
+        <span data-icon="close"></span>
+    </button>
+    <span class="modal-mark"></span>
+    <p class="eyebrow small">BẮT ĐẦU BẰNG MỘT CHÚT QUAN TÂM</p>
+    <h2 id="pricing-title">Mức giá</h2>
+    <p>Gifter hiện là bản trải nghiệm, chưa thu phí sử dụng.</p>
+    <div class="price-display">0 đ <span>/ bản trải nghiệm</span></div>
+    <ul class="feature-list">
+        <li><span data-icon="check"></span> Tìm quà bằng Describe hoặc Guide</li>
+        <li><span data-icon="check"></span> Tinh chỉnh ý tưởng theo sở thích</li>
+        <li><span data-icon="check"></span> Xem gợi ý và nơi bán</li>
+    </ul>
+    <button type="button" class="button button-primary" data-close-dialog>Bắt đầu
+        <span data-icon="arrow-right"></span>
+    </button>
+</dialog>
