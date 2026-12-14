@@ -8,6 +8,9 @@ public abstract class GifterContext(DbContextOptions options) : DbContext(option
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<CatalogProduct> Products => Set<CatalogProduct>();
     public DbSet<GiftReply> GiftReplies => Set<GiftReply>();
+    public DbSet<AiPackage> AiPackages => Set<AiPackage>();
+    public DbSet<BlogCategory> BlogCategories => Set<BlogCategory>();
+    public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -43,6 +46,16 @@ public abstract class GifterContext(DbContextOptions options) : DbContext(option
         replies.HasIndex(r => new { r.OwnerId, r.ConversationId, r.RequestId }).IsUnique();
         replies.HasIndex(r => r.RatedAt);
         replies.ToTable(table => table.HasCheckConstraint("CK_GiftReplies_Rating", "[Rating] IS NULL OR [Rating] IN ('useful', 'unhelpful')"));
+
+        var blogCategories = modelBuilder.Entity<BlogCategory>();
+        blogCategories.HasIndex(x => x.Name).IsUnique();
+
+        var blogs = modelBuilder.Entity<BlogPost>();
+        blogs.HasIndex(x => x.Slug).IsUnique();
+
+        blogs.HasOne(x => x.Category).WithMany(x => x.Posts)
+        .HasForeignKey(x => x.CategoryId)
+        .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

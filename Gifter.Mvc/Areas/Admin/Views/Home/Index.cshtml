@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "Tổng quan";
+}
+
+<h1 class="h3 mb-4">Tổng quan Gifter AI</h1>
+
+<div class="row g-3">
+
+    <div class="col-md-4">
+        <div class="card card-body">
+            <div>Tổng số gói AI</div>
+            <strong class="fs-2">
+                @ViewBag.PackageCount
+            </strong>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-body">
+            <div>Gói đang hiển thị</div>
+            <strong class="fs-2">
+                @ViewBag.ActivePackageCount
+            </strong>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-body">
+            <div>Tổng số bài viết</div>
+            <strong class="fs-2">
+                @ViewBag.PostCount
+            </strong>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-body">
+            <div>Bài viết công khai</div>
+            <strong class="fs-2">
+                @ViewBag.PublishedCount
+            </strong>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card card-body">
+            <div>Chủ đề Blog</div>
+            <strong class="fs-2">
+                @ViewBag.CategoryCount
+            </strong>
+        </div>
+    </div>
+
+</div>

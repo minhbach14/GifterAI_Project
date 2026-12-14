@@ -5,11 +5,11 @@
 }
 
 <main id="main-content"
-      data-avatar-url="@(Model.HasIcon ? Url.Content("~/assets/images/icon.svg") : "")"
-      data-request-timeout-ms="@Model.RequestTimeoutMs"
-      data-find-url="@Url.Action("Find", "Gifts")"
-      data-refine-url="@Url.Action("Refine", "Gifts")"
-      data-feedback-url="@Url.Action("Feedback", "Gifts")">
+    data-avatar-url="@(Model.HasIcon ? Url.Content("~/assets/images/icon.svg") : "")"
+    data-request-timeout-ms="@Model.RequestTimeoutMs"
+    data-find-url="@Url.Action("Find", "Gifts")"
+    data-refine-url="@Url.Action("Refine", "Gifts")"
+    data-feedback-url="@Url.Action("Feedback", "Gifts")">
     <partial name="_GiftFinder" model="Model" />
     <partial name="_GiftResults" />
     <partial name="_HowItWorks" />

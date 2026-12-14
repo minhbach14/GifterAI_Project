@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản trị Gifter AI</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/gifter-admin.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" asp-area="Admin" asp-controller="Home" asp-action="Index">Gifter AI</a>
+            <div class="small text-white-50 mb-3">Khu vực quản trị</div>
+            <nav class="nav flex-column gap-1">
+                <a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="AiPackages" asp-action="Index">Gói dịch vụ AI</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="BlogCategories" asp-action="Index">Chủ đề Blog</a>
+                <a class="nav-link" asp-area="Admin" asp-controller="BlogPosts" asp-action="Index">Bài viết Blog</a>
+                <hr />
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+                <a class="nav-link" asp-area="" asp-controller="Pricing" asp-action="Index">Xem trang gói AI</a>
+                <a class="nav-link" asp-area="" asp-controller="Blog" asp-action="Index">Xem Blog</a>
+            </nav>
+        </aside>
+        <main class="admin-main">
+            @if (TempData["Success"] is string success)
+            { <div class="alert alert-success" role="status">@success</div> }
+            @if (TempData["Error"] is string error)
+            { <div class="alert alert-danger" role="alert">@error</div> }
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
