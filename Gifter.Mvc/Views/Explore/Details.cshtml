@@ -1,0 +1,704 @@
+
+@model Gifter.Mvc.ViewModels.GiftIdeaDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+@section Styles {
+    <style>
+        .details-page {
+            --details-purple: #6042E8;
+            --details-purple-dark: #4A2BC4;
+            --details-ink: #252238;
+            --details-muted: #777487;
+            --details-paper: #FBF9F5;
+            --details-lavender: #F0ECFF;
+            --details-border: #EAE6F1;
+            background: var(--details-paper);
+            min-height: 100vh;
+            padding: 36px 20px 80px;
+            color: var(--details-ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .details-container {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .details-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--details-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 26px;
+            transition: color .2s ease;
+        }
+
+        .details-back:hover {
+            color: var(--details-purple);
+        }
+
+        .details-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(250px, .8fr);
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .details-main-card,
+        .details-info-card {
+            background: #fff;
+            border: 1px solid var(--details-border);
+            border-radius: 22px;
+            padding: 32px;
+        }
+
+        .details-category {
+            display: inline-flex;
+            align-items: center;
+            background: var(--details-lavender);
+            color: var(--details-purple-dark);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .details-title {
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+            font-weight: 800;
+            margin: 0 0 18px;
+            color: var(--details-ink);
+        }
+
+        .details-price {
+            color: var(--details-purple);
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+            margin-bottom: 18px;
+        }
+
+        .details-description {
+            color: var(--details-muted);
+            font-size: 14px;
+            line-height: 1.9;
+            margin: 0;
+        }
+
+        .details-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .details-keyword {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #F7F5FB;
+            border: 1px solid var(--details-border);
+            color: #666174;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .details-info-card {
+            background: #F2EEFF;
+            border-color: transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .details-info-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 15px;
+            background: #fff;
+            color: var(--details-purple);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .details-info-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0 0 22px;
+        }
+
+        .details-info-item {
+            padding: 15px 0;
+            border-top: 1px solid rgba(96, 66, 232, .13);
+        }
+
+        .details-info-label {
+            display: block;
+            color: var(--details-muted);
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .details-info-value {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .details-marketplace {
+            margin-top: 64px;
+        }
+
+        .details-section-heading {
+            margin-bottom: 25px;
+        }
+
+        .details-eyebrow {
+            color: var(--details-purple);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .details-section-title {
+            font-size: clamp(25px, 3vw, 34px);
+            letter-spacing: -1px;
+            line-height: 1.25;
+            font-weight: 800;
+            margin: 0 0 9px;
+        }
+
+        .details-section-description {
+            color: var(--details-muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .details-platforms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-bottom: 25px;
+        }
+
+        .details-platform {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 18px;
+            border-radius: 999px;
+            border: 1px solid var(--details-border);
+            background: #fff;
+            color: var(--details-muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        .details-platform:hover {
+            border-color: var(--details-purple);
+            color: var(--details-purple);
+        }
+
+        .details-platform.active {
+            background: var(--details-purple);
+            border-color: var(--details-purple);
+            color: #fff;
+            box-shadow: 0 5px 14px rgba(96, 66, 232, .18);
+        }
+
+        .details-offer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .details-offer-card {
+            background: #fff;
+            border: 1px solid var(--details-border);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .details-offer-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(44, 35, 75, .08);
+        }
+
+        .details-offer-image {
+            height: 220px;
+            background: #F7F5FB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 12px;
+        }
+
+        .details-offer-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .details-image-placeholder {
+            color: #A49BBE;
+            font-size: 34px;
+        }
+
+        .details-offer-body {
+            padding: 19px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .details-offer-platform {
+            display: inline-flex;
+            align-self: flex-start;
+            background: var(--details-lavender);
+            color: var(--details-purple-dark);
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 10px;
+            font-weight: 800;
+            margin-bottom: 13px;
+        }
+
+        .details-offer-name {
+            font-size: 13px;
+            line-height: 1.6;
+            font-weight: 700;
+            margin: 0 0 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .details-offer-price {
+            color: var(--details-purple);
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .details-offer-meta {
+            color: var(--details-muted);
+            font-size: 11px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+
+        .details-offer-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 42px;
+            margin-top: auto;
+            border-radius: 11px;
+            background: var(--details-purple);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .2s ease;
+        }
+
+        .details-offer-button:hover {
+            background: var(--details-purple-dark);
+            color: #fff;
+        }
+
+        .details-empty {
+            background: #fff;
+            border: 1px dashed #D9D2EB;
+            border-radius: 18px;
+            padding: 45px 24px;
+            text-align: center;
+        }
+
+        .details-empty-icon {
+            font-size: 34px;
+            margin-bottom: 13px;
+        }
+
+        .details-empty-title {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .details-empty-text {
+            color: var(--details-muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .details-ai-card {
+            margin-top: 65px;
+            padding: 34px;
+            border-radius: 22px;
+            background: #292342;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            overflow: hidden;
+        }
+
+        .details-ai-content {
+            max-width: 600px;
+        }
+
+        .details-ai-eyebrow {
+            color: #C8BBFF;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .details-ai-title {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+            margin: 0 0 9px;
+        }
+
+        .details-ai-description {
+            color: #D2CEE0;
+            font-size: 12px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .details-ai-button {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            padding: 0 20px;
+            border-radius: 12px;
+            background: #fff;
+            color: var(--details-purple-dark);
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        .details-ai-button:hover {
+            background: #EDE8FF;
+            color: var(--details-purple-dark);
+            transform: translateY(-2px);
+        }
+
+        @@media (max-width: 800px) {
+            .details-hero {
+                grid-template-columns: 1fr;
+            }
+
+            .details-offer-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .details-ai-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @@media (max-width: 520px) {
+            .details-page {
+                padding: 25px 14px 55px;
+            }
+
+            .details-main-card,
+            .details-info-card {
+                padding: 23px;
+                border-radius: 17px;
+            }
+
+            .details-offer-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .details-offer-image {
+                height: 230px;
+            }
+
+            .details-ai-card {
+                padding: 25px;
+                border-radius: 17px;
+            }
+
+            .details-ai-title {
+                font-size: 20px;
+            }
+
+            .details-marketplace {
+                margin-top: 48px;
+            }
+        }
+    </style>
+}
+
+<main class="details-page">
+    <div class="details-container">
+
+        <a asp-controller="Explore"
+           asp-action="Index"
+           class="details-back">
+            <span>←</span>
+            Quay lại khám phá
+        </a>
+
+        <!-- PRODUCT INFORMATION -->
+        <section class="details-hero">
+
+            <div class="details-main-card">
+                <span class="details-category">
+                    @Model.Product.Category?.Name
+                </span>
+
+                <h1 class="details-title">
+                    @Model.Product.Name
+                </h1>
+
+                <div class="details-price">
+                    @Model.Product.Price.ToString("N0") @Model.Product.Currency
+                </div>
+
+                <p class="details-description">
+                    @Model.Product.Description
+                </p>
+
+                @if (Model.Product.Keywords.Length > 0)
+                {
+                    <div class="details-keywords">
+                        @foreach (var keyword in Model.Product.Keywords)
+                        {
+                            <span class="details-keyword">
+                                @keyword
+                            </span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <aside class="details-info-card">
+                <div class="details-info-icon">✦</div>
+
+                <h2 class="details-info-title">
+                    Thông tin món quà
+                </h2>
+
+                <div class="details-info-item">
+                    <span class="details-info-label">Danh mục</span>
+                    <span class="details-info-value">
+                        @Model.Product.Category?.Name
+                    </span>
+                </div>
+
+                <div class="details-info-item">
+                    <span class="details-info-label">Thương hiệu / Nhà bán</span>
+                    <span class="details-info-value">
+                        @Model.Product.Merchant
+                    </span>
+                </div>
+
+                <div class="details-info-item">
+                    <span class="details-info-label">Mức giá tham khảo</span>
+                    <span class="details-info-value">
+                        @Model.Product.Price.ToString("N0") @Model.Product.Currency
+                    </span>
+                </div>
+            </aside>
+
+        </section>
+
+        <!-- MARKETPLACE OFFERS -->
+        <section class="details-marketplace">
+
+            <div class="details-section-heading">
+                <span class="details-eyebrow">Gợi ý mua sắm</span>
+
+                <h2 class="details-section-title">
+                    Tìm mua sản phẩm tương tự
+                </h2>
+
+                <p class="details-section-description">
+                    Tham khảo các sản phẩm thực tế từ những sàn thương mại điện tử.
+                </p>
+            </div>
+
+            <nav class="details-platforms">
+                <a asp-action="Details"
+                   asp-route-id="@Model.Product.Id"
+                   class="details-platform @(Model.SelectedPlatform is null ? "active" : "")">
+                    Tất cả
+                </a>
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.Product.Id"
+                   asp-route-platform="Tiki"
+                   class="details-platform @(Model.SelectedPlatform == "Tiki" ? "active" : "")">
+                    Tiki
+                </a>
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.Product.Id"
+                   asp-route-platform="Lazada"
+                   class="details-platform @(Model.SelectedPlatform == "Lazada" ? "active" : "")">
+                    Lazada
+                </a>
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.Product.Id"
+                   asp-route-platform="TikTok Shop"
+                   class="details-platform @(Model.SelectedPlatform == "TikTok Shop" ? "active" : "")">
+                    TikTok Shop
+                </a>
+            </nav>
+
+            @if (Model.Offers.Count == 0)
+            {
+                <div class="details-empty">
+                    <div class="details-empty-icon">⌕</div>
+
+                    <h3 class="details-empty-title">
+                        Chưa tìm thấy sản phẩm phù hợp
+                    </h3>
+
+                    <p class="details-empty-text">
+                        Hiện chưa có kết quả trên sàn được chọn.
+                        Ông có thể thử một sàn khác hoặc quay lại sau nhé.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="details-offer-grid">
+                    @foreach (var offer in Model.Offers)
+                    {
+                        <article class="details-offer-card">
+
+                            <div class="details-offer-image">
+                                @if (!string.IsNullOrWhiteSpace(offer.ImageUrl))
+                                {
+                                    <img src="@offer.ImageUrl"
+                                         alt="@offer.Name"
+                                         loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="details-image-placeholder">✦</span>
+                                }
+                            </div>
+
+                            <div class="details-offer-body">
+
+                                <span class="details-offer-platform">
+                                    @offer.Platform
+                                </span>
+
+                                <h3 class="details-offer-name">
+                                    @offer.Name
+                                </h3>
+
+                                <div class="details-offer-price">
+                                    @offer.Price.ToString("N0") @offer.Currency
+                                </div>
+
+                                <div class="details-offer-meta">
+                                    @if (offer.Rating.HasValue)
+                                    {
+                                        <div>
+                                            ★ Đánh giá:
+                                            @offer.Rating.Value.ToString("0.0") / 5
+                                        </div>
+                                    }
+
+                                    @if (offer.SoldCount.HasValue)
+                                    {
+                                        <div>
+                                            Đã bán:
+                                            @offer.SoldCount.Value.ToString("N0")
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(offer.ShopName))
+                                    {
+                                        <div>
+                                            Shop: @offer.ShopName
+                                        </div>
+                                    }
+                                </div>
+
+                                <a href="@offer.Url"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="details-offer-button">
+                                    Xem sản phẩm ↗
+                                </a>
+
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+
+        </section>
+
+        <!-- AI CTA -->
+        <section class="details-ai-card">
+            <div class="details-ai-content">
+                <span class="details-ai-eyebrow">
+                    GIFTER AI GIFT FINDER
+                </span>
+
+                <h2 class="details-ai-title">
+                    Cần thêm gợi ý?
+                </h2>
+
+                <p class="details-ai-description">
+                    Khám phá thêm những ý tưởng quà tặng phù hợp
+                    với người nhận, dịp tặng và ngân sách của ông.
+                </p>
+            </div>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               asp-route-prompt="@($"Mình muốn tìm hiểu thêm ý tưởng quà tặng tương tự món {Model.Product.Name}. Hãy gợi ý những món quà phù hợp và giải thích lý do.")"
+               class="details-ai-button">
+                Hỏi AI về món quà này →
+            </a>
+        </section>
+
+    </div>
+</main>

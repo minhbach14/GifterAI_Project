@@ -1,0 +1,697 @@
+
+@model Gifter.Mvc.ViewModels.GiftExploreViewModel
+
+@{
+    ViewData["Title"] = "Khám phá quà tặng";
+}
+
+@section Styles {
+    <style>
+        .explore-page {
+            --ex-purple: #6042E8;
+            --ex-purple-dark: #4A2BC4;
+            --ex-ink: #24212D;
+            --ex-muted: #777283;
+            --ex-line: #E7E3F0;
+            --ex-lavender: #F0EBFF;
+            --ex-paper: #FFFFFF;
+            background: #FAF9FD;
+            min-height: 100vh;
+            padding: 64px 24px 80px;
+            color: var(--ex-ink);
+        }
+
+        .explore-container {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .explore-hero {
+            text-align: center;
+            margin-bottom: 38px;
+        }
+
+        .explore-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ex-purple);
+            background: var(--ex-lavender);
+            border: 1px solid #DED5FF;
+            border-radius: 30px;
+            padding: 7px 13px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .explore-hero h1 {
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: clamp(30px, 4vw, 46px);
+            font-weight: 800;
+            letter-spacing: -1.8px;
+            line-height: 1.2;
+            margin: 0 0 14px;
+        }
+
+        .explore-hero h1 span {
+            color: var(--ex-purple);
+        }
+
+        .explore-hero p {
+            max-width: 570px;
+            margin: 0 auto;
+            color: var(--ex-muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .explore-filter {
+            background: var(--ex-paper);
+            border: 1px solid var(--ex-line);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 12px 40px rgba(45, 31, 91, .045);
+            margin-bottom: 42px;
+        }
+
+        .explore-filter-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .explore-filter-icon {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: var(--ex-lavender);
+            color: var(--ex-purple);
+            font-size: 17px;
+        }
+
+        .explore-filter-heading h2 {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .explore-filter-heading p {
+            color: var(--ex-muted);
+            font-size: 11px;
+            margin: 3px 0 0;
+        }
+
+        .explore-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 17px;
+        }
+
+        .explore-field {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .explore-field.keyword { grid-column: span 6; }
+        .explore-field.category { grid-column: span 6; }
+        .explore-field.third { grid-column: span 4; }
+        .explore-field.sort { grid-column: span 8; }
+
+        .explore-field label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #514D5E;
+        }
+
+        .explore-field input,
+        .explore-field select {
+            width: 100%;
+            min-width: 0;
+            height: 43px;
+            padding: 0 13px;
+            border: 1px solid var(--ex-line);
+            border-radius: 9px;
+            background: #FFFFFF;
+            color: var(--ex-ink);
+            font: inherit;
+            font-size: 12px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .explore-field input::placeholder {
+            color: #AAA5B5;
+        }
+
+        .explore-field input:focus,
+        .explore-field select:focus {
+            border-color: var(--ex-purple);
+            box-shadow: 0 0 0 3px rgba(96, 66, 232, .10);
+        }
+
+        .explore-filter-actions {
+            grid-column: span 4;
+            display: flex;
+            align-items: end;
+            gap: 9px;
+        }
+
+        .explore-button {
+            min-height: 43px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 17px;
+            border-radius: 9px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .explore-button-primary {
+            flex: 1;
+            border: 1px solid var(--ex-purple);
+            background: var(--ex-purple);
+            color: white;
+        }
+
+        .explore-button-primary:hover {
+            background: var(--ex-purple-dark);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .explore-button-secondary {
+            border: 1px solid var(--ex-line);
+            background: white;
+            color: var(--ex-muted);
+        }
+
+        .explore-button-secondary:hover {
+            border-color: var(--ex-purple);
+            color: var(--ex-purple);
+        }
+
+        .explore-results-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .explore-results-heading h2 {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+            margin: 0 0 5px;
+        }
+
+        .explore-results-heading p {
+            color: var(--ex-muted);
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .explore-count {
+            flex-shrink: 0;
+            background: var(--ex-lavender);
+            color: var(--ex-purple-dark);
+            border: 1px solid #DED5FF;
+            border-radius: 30px;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .explore-product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .explore-product-card {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: white;
+            border: 1px solid var(--ex-line);
+            border-radius: 16px;
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+        }
+
+        .explore-product-card:hover {
+            transform: translateY(-5px);
+            border-color: #D5C9FF;
+            box-shadow: 0 15px 35px rgba(45, 31, 91, .09);
+        }
+
+        .explore-product-art {
+            height: 155px;
+            display: grid;
+            place-items: center;
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 25% 25%, #FFFFFF 0, transparent 35%),
+                linear-gradient(135deg, #F0EBFF, #F9F0F5);
+        }
+
+        .explore-product-art::before,
+        .explore-product-art::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,.45);
+        }
+
+        .explore-product-art::before {
+            width: 130px;
+            height: 130px;
+            right: -30px;
+            top: -45px;
+        }
+
+        .explore-product-art::after {
+            width: 90px;
+            height: 90px;
+            left: -25px;
+            bottom: -35px;
+        }
+
+        .explore-product-art span {
+            position: relative;
+            z-index: 1;
+            font-size: 43px;
+            font-weight: 700;
+            color: var(--ex-purple);
+            opacity: .8;
+        }
+
+        .explore-product-category {
+            position: absolute;
+            z-index: 2;
+            left: 13px;
+            top: 13px;
+            background: rgba(255,255,255,.9);
+            border: 1px solid #E5DFFF;
+            border-radius: 6px;
+            padding: 5px 9px;
+            color: var(--ex-purple-dark);
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .explore-product-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            padding: 17px;
+        }
+
+        .explore-product-content h3 {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.55;
+            margin: 0 0 8px;
+        }
+
+        .explore-product-description {
+            color: var(--ex-muted);
+            font-size: 11px;
+            line-height: 1.8;
+            margin: 0 0 17px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .explore-product-price {
+            color: var(--ex-purple-dark);
+            font-size: 17px;
+            font-weight: 800;
+            margin: auto 0 13px;
+        }
+
+        .explore-detail-link {
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 1px solid #DAD0FF;
+            border-radius: 8px;
+            color: var(--ex-purple);
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .explore-detail-link:hover {
+            background: var(--ex-purple);
+            border-color: var(--ex-purple);
+            color: white;
+        }
+
+        .explore-empty {
+            text-align: center;
+            padding: 65px 20px;
+            background: white;
+            border: 1px dashed #DAD0FF;
+            border-radius: 16px;
+        }
+
+        .explore-empty-icon {
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 16px;
+            border-radius: 18px;
+            background: var(--ex-lavender);
+            color: var(--ex-purple);
+            font-size: 25px;
+        }
+
+        .explore-empty h3 {
+            font-size: 17px;
+            margin: 0 0 8px;
+        }
+
+        .explore-empty p {
+            color: var(--ex-muted);
+            font-size: 12px;
+            margin: 0 0 18px;
+        }
+
+        .explore-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 35px;
+        }
+
+        .explore-page-link {
+            min-width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 12px;
+            border: 1px solid var(--ex-line);
+            border-radius: 8px;
+            background: white;
+            color: var(--ex-muted);
+            font-size: 11px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .explore-page-link:hover,
+        .explore-page-link.active {
+            border-color: var(--ex-purple);
+            background: var(--ex-purple);
+            color: white;
+        }
+
+        .explore-page-link.disabled {
+            opacity: .4;
+            pointer-events: none;
+        }
+
+        @@media (max-width: 850px) {
+            .explore-product-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .explore-field.keyword,
+            .explore-field.category {
+                grid-column: span 6;
+            }
+
+            .explore-field.third {
+                grid-column: span 6;
+            }
+
+            .explore-field.sort {
+                grid-column: span 6;
+            }
+
+            .explore-filter-actions {
+                grid-column: span 6;
+            }
+        }
+
+        @@media (max-width: 560px) {
+            .explore-page {
+                padding: 42px 15px 60px;
+            }
+
+            .explore-filter {
+                padding: 19px 15px;
+            }
+
+            .explore-field.keyword,
+            .explore-field.category,
+            .explore-field.third,
+            .explore-field.sort,
+            .explore-filter-actions {
+                grid-column: span 12;
+            }
+
+            .explore-product-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .explore-product-art {
+                height: 175px;
+            }
+
+            .explore-results-heading {
+                align-items: start;
+            }
+        }
+    </style>
+}
+
+<main class="explore-page">
+    <div class="explore-container">
+
+        <header class="explore-hero">
+            <span class="explore-eyebrow">✦ GIFTER GIFT COLLECTION</span>
+            <h1>Khám phá món quà <span>ý nghĩa</span></h1>
+            <p>
+                Mỗi món quà là một cách để bạn thể hiện sự quan tâm.
+                Tìm kiếm ý tưởng phù hợp với người nhận, dịp tặng và ngân sách của mình.
+            </p>
+        </header>
+
+        <form asp-controller="Explore"
+              asp-action="Index"
+              method="get"
+              class="explore-filter">
+
+            <div class="explore-filter-heading">
+                <div class="explore-filter-icon">⌕</div>
+                <div>
+                    <h2>Tìm món quà dành riêng cho bạn</h2>
+                    <p>Kết hợp từ khóa và bộ lọc để tìm kiếm dễ dàng hơn.</p>
+                </div>
+            </div>
+
+            <div class="explore-filter-grid">
+                <div class="explore-field keyword">
+                    <label for="Keyword">Từ khóa</label>
+                    <input id="Keyword"
+                           name="Keyword"
+                           value="@Model.Query.Keyword"
+                           placeholder="Nhập tên hoặc mô tả món quà..." />
+                </div>
+
+                <div class="explore-field category">
+                    <label for="CategoryId">Danh mục</label>
+                    <select id="CategoryId" name="CategoryId">
+                        <option value="">Tất cả danh mục</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            if (Model.Query.CategoryId == category.Id)
+                            {
+                                <option value="@category.Id" selected>@category.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="explore-field third">
+                    <label for="Recipient">Người nhận</label>
+                    <input id="Recipient"
+                           name="Recipient"
+                           value="@Model.Query.Recipient"
+                           placeholder="Ví dụ: mom, friend..." />
+                </div>
+
+                <div class="explore-field third">
+                    <label for="Occasion">Dịp tặng</label>
+                    <input id="Occasion"
+                           name="Occasion"
+                           value="@Model.Query.Occasion"
+                           placeholder="Ví dụ: birthday..." />
+                </div>
+
+                <div class="explore-field third">
+                    <label for="MinPrice">Giá tối thiểu (VNĐ)</label>
+                    <input id="MinPrice"
+                           name="MinPrice"
+                           type="number"
+                           min="0"
+                           value="@Model.Query.MinPrice"
+                           placeholder="0" />
+                </div>
+
+                <div class="explore-field third">
+                    <label for="MaxPrice">Giá tối đa (VNĐ)</label>
+                    <input id="MaxPrice"
+                           name="MaxPrice"
+                           type="number"
+                           min="0"
+                           value="@Model.Query.MaxPrice"
+                           placeholder="Không giới hạn" />
+                </div>
+
+                <div class="explore-field sort">
+                    <label for="SortBy">Sắp xếp theo</label>
+                    <select id="SortBy" name="SortBy">
+                        <option value="name" selected="@(Model.Query.SortBy == "name")">Tên sản phẩm</option>
+                        <option value="price-asc" selected="@(Model.Query.SortBy == "price-asc")">Giá tăng dần</option>
+                        <option value="price-desc" selected="@(Model.Query.SortBy == "price-desc")">Giá giảm dần</option>
+                    </select>
+                </div>
+
+                <div class="explore-filter-actions">
+                    <button type="submit" class="explore-button explore-button-primary">
+                        ⌕ Tìm kiếm
+                    </button>
+                    <a asp-controller="Explore"
+                       asp-action="Index"
+                       class="explore-button explore-button-secondary">
+                        Xóa lọc
+                    </a>
+                </div>
+            </div>
+        </form>
+
+        <section aria-label="Danh sách quà tặng">
+            <div class="explore-results-heading">
+                <div>
+                    <h2>Gợi ý quà tặng</h2>
+                    <p>Những ý tưởng có thể khiến người nhận mỉm cười.</p>
+                </div>
+                <span class="explore-count">@Model.Results.TotalItems sản phẩm</span>
+            </div>
+
+            @if (Model.Results.Items.Count == 0)
+            {
+                <div class="explore-empty">
+                    <div class="explore-empty-icon">⌕</div>
+                    <h3>Chưa tìm thấy món quà phù hợp</h3>
+                    <p>Thử thay đổi từ khóa hoặc điều chỉnh bộ lọc nhé.</p>
+                    <a asp-controller="Explore"
+                       asp-action="Index"
+                       class="explore-button explore-button-primary">
+                        Xem tất cả quà tặng
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="explore-product-grid">
+                    @foreach (var product in Model.Results.Items)
+                    {
+                        <article class="explore-product-card">
+                            <div class="explore-product-art">
+                                <span aria-hidden="true">✦</span>
+                                <span class="explore-product-category">
+                                    @(product.Category?.Name ?? "Quà tặng")
+                                </span>
+                            </div>
+
+                            <div class="explore-product-content">
+                                <h3>@product.Name</h3>
+
+                                <p class="explore-product-description">
+                                    @product.Description
+                                </p>
+
+                                <div class="explore-product-price">
+                                    @product.Price.ToString("N0") @product.Currency
+                                </div>
+
+                                <a asp-controller="Explore"
+                                   asp-action="Details"
+                                   asp-route-id="@product.Id"
+                                   class="explore-detail-link">
+                                    Xem chi tiết <span aria-hidden="true">→</span>
+                                </a>
+                            </div>
+                        </article>
+                    }
+                </div>
+
+                @if (Model.Results.TotalPages > 1)
+                {
+                    <nav class="explore-pagination" aria-label="Phân trang">
+                        <a class="explore-page-link @(Model.Results.HasPreviousPage ? "" : "disabled")"
+                           asp-route-page="@(Model.Results.Page - 1)"
+                           asp-route-keyword="@Model.Query.Keyword"
+                           asp-route-categoryId="@Model.Query.CategoryId"
+                           asp-route-recipient="@Model.Query.Recipient"
+                           asp-route-occasion="@Model.Query.Occasion"
+                           asp-route-minPrice="@Model.Query.MinPrice"
+                           asp-route-maxPrice="@Model.Query.MaxPrice"
+                           asp-route-sortBy="@Model.Query.SortBy">
+                            ← Trước
+                        </a>
+
+                        <span class="explore-page-link active">
+                            @Model.Results.Page / @Model.Results.TotalPages
+                        </span>
+
+                        <a class="explore-page-link @(Model.Results.HasNextPage ? "" : "disabled")"
+                           asp-route-page="@(Model.Results.Page + 1)"
+                           asp-route-keyword="@Model.Query.Keyword"
+                           asp-route-categoryId="@Model.Query.CategoryId"
+                           asp-route-recipient="@Model.Query.Recipient"
+                           asp-route-occasion="@Model.Query.Occasion"
+                           asp-route-minPrice="@Model.Query.MinPrice"
+                           asp-route-maxPrice="@Model.Query.MaxPrice"
+                           asp-route-sortBy="@Model.Query.SortBy">
+                            Tiếp →
+                        </a>
+                    </nav>
+                }
+            }
+        </section>
+    </div>
+</main>
