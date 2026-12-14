@@ -5,6 +5,7 @@ using Gifter.Mvc.Services.ProductSearch;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
@@ -120,6 +121,7 @@ app.UseExceptionHandler(error => error.Run(async context =>
 
 app.UseStaticFiles();
 app.UseRouting();
+
 app.UseRateLimiter();
 
 // Routing
