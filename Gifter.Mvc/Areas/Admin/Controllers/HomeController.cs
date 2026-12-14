@@ -1,10 +1,6 @@
 using System;
 using Gifter.Mvc.Data;
 using Microsoft.AspNetCore.Mvc;
-<<<<<<< Updated upstream
-=======
-using Gifter.Mvc.Models;
->>>>>>> Stashed changes
 using Microsoft.EntityFrameworkCore;
 
 namespace Gifter.Mvc.Areas.Admin.Controllers;
