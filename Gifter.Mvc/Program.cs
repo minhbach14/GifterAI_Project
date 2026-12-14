@@ -121,6 +121,30 @@ app.UseExceptionHandler(error => error.Run(async context =>
 
 app.UseStaticFiles();
 app.UseRouting();
+app.Use(async (context, next) =>
+{
+    var area = context.GetRouteValue("area")?.ToString();
+
+    if (string.Equals(
+        area, "Admin",
+        StringComparison.OrdinalIgnoreCase))
+    {
+        var ip = context.Connection.RemoteIpAddress;
+
+        if (ip?.IsIPv4MappedToIPv6 == true)
+            ip = ip.MapToIPv4();
+
+        if (!app.Environment.IsDevelopment()
+            || ip is null
+            || !IPAddress.IsLoopback(ip))
+        {
+            context.Response.StatusCode = 404;
+            return;
+        }
+    }
+
+    await next();
+});
 
 app.UseRateLimiter();
 

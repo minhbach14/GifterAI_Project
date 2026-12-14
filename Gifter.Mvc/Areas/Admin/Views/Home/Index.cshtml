@@ -2,53 +2,188 @@
     ViewData["Title"] = "Tổng quan";
 }
 
-<h1 class="h3 mb-4">Tổng quan Gifter AI</h1>
+<div class="page-heading">
 
-<div class="row g-3">
+    <h1>Tổng quan</h1>
 
-    <div class="col-md-4">
-        <div class="card card-body">
-            <div>Tổng số gói AI</div>
-            <strong class="fs-2">
-                @ViewBag.PackageCount
-            </strong>
+    <p>
+        Theo dõi và quản lý dữ liệu trên nền tảng Gifter AI.
+    </p>
+
+</div>
+
+<div class="stats-grid">
+
+    <!-- AI PACKAGES -->
+    <div class="stat-card">
+
+        <div class="stat-icon icon-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 3 3 8l9 5 9-5-9-5Z"/>
+                <path d="M3 8v8l9 5 9-5V8M12 13v8"/>
+            </svg>
         </div>
+
+        <div class="stat-label">
+            Tổng số gói AI
+        </div>
+
+        <div class="stat-value">
+            @ViewBag.PackageCount
+        </div>
+
+        <div class="stat-caption">
+            Gói dịch vụ trong hệ thống
+        </div>
+
     </div>
 
-    <div class="col-md-4">
-        <div class="card card-body">
-            <div>Gói đang hiển thị</div>
-            <strong class="fs-2">
-                @ViewBag.ActivePackageCount
-            </strong>
+    <!-- ACTIVE PACKAGES -->
+    <div class="stat-card">
+
+        <div class="stat-icon icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 3 3 5-6"/>
+            </svg>
         </div>
+
+        <div class="stat-label">
+            Gói đang hiển thị
+        </div>
+
+        <div class="stat-value">
+            @ViewBag.ActivePackageCount
+        </div>
+
+        <div class="stat-caption">
+            Gói AI đang hoạt động
+        </div>
+
     </div>
 
-    <div class="col-md-4">
-        <div class="card card-body">
-            <div>Tổng số bài viết</div>
-            <strong class="fs-2">
-                @ViewBag.PostCount
-            </strong>
+    <!-- BLOG POSTS -->
+    <div class="stat-card">
+
+        <div class="stat-icon icon-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="5" y="3" width="14" height="18" rx="2"/>
+                <path d="M8 8h8M8 12h8M8 16h5"/>
+            </svg>
         </div>
+
+        <div class="stat-label">
+            Tổng số bài viết
+        </div>
+
+        <div class="stat-value">
+            @ViewBag.PostCount
+        </div>
+
+        <div class="stat-caption">
+            Bài viết trong hệ thống
+        </div>
+
     </div>
 
-    <div class="col-md-4">
-        <div class="card card-body">
-            <div>Bài viết công khai</div>
-            <strong class="fs-2">
-                @ViewBag.PublishedCount
-            </strong>
+    <!-- PUBLISHED POSTS -->
+    <div class="stat-card">
+
+        <div class="stat-icon icon-orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"/>
+                <ellipse cx="12" cy="12" rx="4" ry="9"/>
+                <path d="M3 12h18"/>
+            </svg>
         </div>
+
+        <div class="stat-label">
+            Bài viết công khai
+        </div>
+
+        <div class="stat-value">
+            @ViewBag.PublishedCount
+        </div>
+
+        <div class="stat-caption">
+            Nội dung đang được xuất bản
+        </div>
+
     </div>
 
-    <div class="col-md-4">
-        <div class="card card-body">
-            <div>Chủ đề Blog</div>
-            <strong class="fs-2">
-                @ViewBag.CategoryCount
-            </strong>
+    <!-- BLOG CATEGORIES -->
+    <div class="stat-card">
+
+        <div class="stat-icon icon-pink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7
+                        a2 2 0 0 1 2 2v9
+                        a2 2 0 0 1-2 2H5
+                        a2 2 0 0 1-2-2Z"/>
+            </svg>
         </div>
+
+        <div class="stat-label">
+            Chủ đề Blog
+        </div>
+
+        <div class="stat-value">
+            @ViewBag.CategoryCount
+        </div>
+
+        <div class="stat-caption">
+            Danh mục nội dung
+        </div>
+
     </div>
+
+</div>
+
+
+<!-- QUICK ACTIONS -->
+<div class="admin-panel">
+
+    <div class="panel-heading">
+
+        <h2>Thao tác nhanh</h2>
+
+        <p>
+            Truy cập nhanh các chức năng quản trị thường dùng.
+        </p>
+
+    </div>
+
+    <a class="quick-action" asp-area="Admin" asp-controller="AiPackages" asp-action="Create">
+
+        <div>
+            <strong>Thêm gói dịch vụ AI</strong>
+            <small>Tạo gói dịch vụ mới cho người dùng.</small>
+        </div>
+
+        <span>&rarr;</span>
+
+    </a>
+
+    <a class="quick-action" asp-area="Admin" asp-controller="BlogPosts" asp-action="Create">
+
+        <div>
+            <strong>Tạo bài viết mới</strong>
+            <small>Quản lý và xuất bản nội dung Blog.</small>
+        </div>
+
+        <span>&rarr;</span>
+
+    </a>
+
+    <a class="quick-action" asp-area="Admin" asp-controller="BlogCategories" asp-action="Create">
+
+        <div>
+            <strong>Thêm chủ đề Blog</strong>
+            <small>Tổ chức và phân loại nội dung bài viết.</small>
+        </div>
+
+        <span>&rarr;</span>
+
+    </a>
 
 </div>

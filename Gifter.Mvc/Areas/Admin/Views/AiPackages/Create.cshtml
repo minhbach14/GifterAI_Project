@@ -1,0 +1,17 @@
+﻿@model AiPackageFormViewModel
+
+@{
+    ViewData["Title"] = "Thêm gói AI";
+}
+
+<h3>Thêm gói AI</h3>
+
+<form asp-action="Create" method="post">
+    <partial name="_AiPackageForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+</form>
+
+@section Scripts {
+    <partial name="_AdminValidationScriptsPartial" />
+}
