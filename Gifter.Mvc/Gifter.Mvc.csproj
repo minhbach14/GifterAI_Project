@@ -28,7 +28,11 @@
     <Folder Include="Areas/Admin/Controllers/" />
     <Folder Include="Areas/Admin/Views/" />
     <Folder Include="Areas/Admin/Views/AiPackages/" />
+    <Folder Include="Areas/Admin/Views/BlogCategories/" />
+    <Folder Include="Areas/Admin/Views/BlogPosts/" />
     <Folder Include="Areas/Admin/Views/Home/" />
     <Folder Include="Areas/Admin/Views/Shared/" />
+    <Folder Include="Views/Blog/" />
+    <Folder Include="Views/Pricing/" />
   </ItemGroup>
 </Project>

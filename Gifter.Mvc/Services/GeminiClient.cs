@@ -19,7 +19,12 @@ public sealed class GeminiOptions
     public string Model { get; init; } =
         "gemini-3.5-flash-lite";
 
+    // Tổng thời gian cho cả model chính và các model dự phòng.
     public int TimeoutSeconds { get; init; } = 45;
+
+    public int AttemptTimeoutSeconds { get; init; } = 15;
+
+    public string[] FallbackModels { get; init; } = [];
 }
 
 // =====================================================
@@ -62,7 +67,10 @@ public sealed record GeminiReply(
 // =====================================================
 
 public sealed class GiftGenerationException(string message)
-    : Exception(message);
+    : Exception(message)
+{
+    public bool CanFallback { get; init; }
+}
 
 // =====================================================
 // GEMINI CLIENT SERVICE
@@ -150,6 +158,66 @@ public sealed partial class GeminiClient(
         CancellationToken ct)
     {
         var settings = options.Value;
+        var models = new[] { settings.Model }
+            .Concat(settings.FallbackModels ?? [])
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .Where(name => ModelName().IsMatch(name))
+            .ToArray();
+
+        if (models.Length == 0)
+            throw new GiftGenerationException(
+                "Gifter chưa có model Gemini hợp lệ.");
+
+        using var totalDeadline =
+            CancellationTokenSource.CreateLinkedTokenSource(ct);
+        totalDeadline.CancelAfter(TimeSpan.FromSeconds(
+            Math.Clamp(settings.TimeoutSeconds, 2, 50)));
+
+        try
+        {
+            for (var i = 0; i < models.Length; i++)
+            {
+                totalDeadline.Token.ThrowIfCancellationRequested();
+                var model = models[i];
+
+                try
+                {
+                    return await SuggestWithModelAsync(
+                        input, baseline, previous, refinements,
+                        feedback, model, totalDeadline.Token);
+                }
+                catch (GiftGenerationException ex)
+                    when (ex.CanFallback && i < models.Length - 1)
+                {
+                    logger.LogWarning(
+                        "Gemini fallback: {CurrentModel} -> {NextModel}",
+                        model, models[i + 1]);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+            when (!ct.IsCancellationRequested)
+        {
+            throw new GiftGenerationException(
+                "Trợ lý AI phản hồi quá chậm. Bạn thử lại nhé.");
+        }
+
+        throw new GiftGenerationException(
+            "Trợ lý AI đang tạm thời không khả dụng.");
+    }
+
+    private async Task<GeminiReply> SuggestWithModelAsync(
+        UserInput input,
+        GiftProfile baseline,
+        GiftProfile? previous,
+        string[] refinements,
+        IReadOnlyDictionary<string, double> feedback,
+        string model,
+        CancellationToken ct)
+    {
+        var settings = options.Value;
 
         // 1. Kiểm tra API Key
 
@@ -168,8 +236,6 @@ public sealed partial class GeminiClient(
         var apiKey = settings.ApiKey.Trim();
 
         // 2. Kiểm tra tên Model
-
-        var model = settings.Model.Trim();
 
         if (!ModelName().IsMatch(model))
         {
@@ -266,7 +332,7 @@ public sealed partial class GeminiClient(
         // 6. Thiết lập Timeout
 
         var timeoutSeconds = Math.Clamp(
-            settings.TimeoutSeconds,
+            settings.AttemptTimeoutSeconds,
             2,
             50
         );
@@ -360,7 +426,15 @@ public sealed partial class GeminiClient(
                             "Gemini chưa xử lý được yêu cầu. " +
                             "Bạn thử lại nhé."
                     }
-                );
+                )
+                {
+                    CanFallback = response.StatusCode is
+                        HttpStatusCode.NotFound or
+                        HttpStatusCode.InternalServerError or
+                        HttpStatusCode.BadGateway or
+                        HttpStatusCode.ServiceUnavailable or
+                        HttpStatusCode.GatewayTimeout
+                };
             }
 
             // 9. Đọc phản hồi từ Gemini API
@@ -462,7 +536,7 @@ public sealed partial class GeminiClient(
 
             throw new GiftGenerationException(
                 "Gemini phản hồi chậm. Bạn thử lại nhé."
-            );
+            ) { CanFallback = true };
         }
 
         // 15. Xử lý lỗi kết nối hoặc đọc JSON
@@ -482,7 +556,7 @@ public sealed partial class GeminiClient(
             throw new GiftGenerationException(
                 "Gifter gặp lỗi khi kết nối hoặc đọc dữ liệu " +
                 "từ Gemini. Bạn thử lại nhé."
-            );
+            ) { CanFallback = exception is HttpRequestException or IOException };
         }
 
         // 16. Không nhận được kết quả hợp lệ
@@ -530,142 +604,142 @@ public sealed partial class GeminiClient(
     private static readonly JsonElement ResponseSchema =
         JsonSerializer.Deserialize<JsonElement>("""
         {
-          "type": "object",
-          "properties": {
+        "type": "object",
+        "properties": {
             "profile": {
-              "type": "object",
-              "properties": {
+                "type": "object",
+            "properties": {
                 "recipient": {
-                  "type": "string"
+                    "type": "string"
                 },
                 "recipientLabel": {
-                  "type": "string"
+                    "type": "string"
                 },
                 "age": {
-                  "type": ["string", "null"]
+                    "type": ["string", "null"]
                 },
                 "occasion": {
-                  "type": "string"
+                    "type": "string"
                 },
                 "budget": {
-                  "type": "object",
-                  "properties": {
+                    "type": "object",
+                "properties": {
                     "min": {
-                      "type": "integer"
+                        "type": "integer"
                     },
                     "max": {
-                      "type": ["integer", "null"]
+                        "type": ["integer", "null"]
                     }
-                  },
-                  "required": [
+                },
+                "required": [
                     "min",
                     "max"
-                  ]
+                ]
                 },
                 "interests": {
-                  "type": "array",
-                  "items": {
+                    "type": "array",
+                    "items": {
                     "type": "string"
-                  },
-                  "maxItems": 8
+                },
+                "maxItems": 8
                 }
-              },
-              "required": [
+            },
+            "required": [
                 "recipient",
                 "recipientLabel",
                 "age",
                 "occasion",
                 "budget",
                 "interests"
-              ]
+            ]
             },
             "intro": {
-              "type": "string"
+                "type": "string"
             },
             "ideas": {
-              "type": "array",
-              "maxItems": 5,
-              "items": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
                 "type": "object",
                 "properties": {
-                  "name": {
+                    "name": {
                     "type": "string"
-                  },
-                  "category": {
+                    },
+                "category": {
                     "type": "string"
-                  },
-                  "reason": {
+                },
+                "reason": {
                     "type": "string"
-                  },
-                  "searchQuery": {
+                },
+                "searchQuery": {
                     "type": "string"
-                  },
-                  "keywords": {
+                },
+                "keywords": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                        "type": "string"
                     },
                     "maxItems": 3
-                  },
-                  "illustration": {
+                },
+                "illustration": {
                     "type": "string",
                     "enum": [
-                      "kitchen",
-                      "garden",
-                      "reading",
-                      "general",
-                      "music",
-                      "travel",
-                      "creative",
-                      "home",
-                      "relaxation"
+                        "kitchen",
+                        "garden",
+                        "reading",
+                        "general",
+                        "music",
+                        "travel",
+                        "creative",
+                        "home",
+                        "relaxation"
                     ]
-                  },
-                  "estimatedPrice": {
+                    },
+                    "estimatedPrice": {
                     "type": ["integer", "null"]
-                  }
+                    }
                 },
                 "required": [
-                  "name",
-                  "category",
-                  "reason",
-                  "searchQuery",
-                  "keywords",
-                  "illustration",
-                  "estimatedPrice"
+                    "name",
+                    "category",
+                    "reason",
+                    "searchQuery",
+                    "keywords",
+                    "illustration",
+                    "estimatedPrice"
                 ]
-              }
+                }
             },
             "questions": {
-              "type": "array",
-              "maxItems": 3,
-              "items": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
                 "type": "object",
                 "properties": {
-                  "text": {
+                "text": {
                     "type": "string"
-                  },
-                  "options": {
+                },
+                "options": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                        "type": "string"
                     },
                     "maxItems": 4
-                  }
+                    }
                 },
                 "required": [
-                  "text",
-                  "options"
+                    "text",
+                    "options"
                 ]
-              }
+                }
             }
-          },
-          "required": [
+        },
+        "required": [
             "profile",
             "intro",
             "ideas",
             "questions"
-          ]
+            ]
         }
         """);
 }

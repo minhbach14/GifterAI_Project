@@ -1,0 +1,35 @@
+﻿@model IEnumerable<BlogPost>
+@{ 
+    ViewData["Title"] = "Bài viết Blog"; 
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Bài viết Blog</h1>
+    <a asp-action="Create" class="btn btn-primary">Thêm bài viết</a>
+</div>
+
+<div class="card p-3 table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Ảnh</th>
+                <th>Tiêu đề</th>
+                <th>Chủ đề</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@if (item.CoverImageUrl is not null) { <img src="@item.CoverImageUrl" class="admin-cover" alt="Ảnh bìa" /> }</td>
+                    <td>@item.Title</td><td>@item.Category?.Name</td><td>@(item.IsPublished ? "Công khai" : "Bản nháp / ẩn")</td>
+                    <td><a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a> <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (!Model.Any()) { <p class="text-muted">Chưa có bài viết.</p> }
+</div>

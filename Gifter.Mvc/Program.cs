@@ -10,6 +10,28 @@ using System.Net;
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
 
+if (builder.Environment.IsDevelopment())
+{
+    const string keyName = "SearchApi:ApiKey";
+
+    Console.WriteLine(
+        $"Environment: {builder.Environment.EnvironmentName}");
+
+    foreach (var provider in
+        ((IConfigurationRoot)configuration).Providers.Reverse())
+    {
+        if (provider.TryGet(keyName, out var value))
+        {
+            Console.WriteLine(
+                $"[SearchAPI Config] Source: {provider}");
+
+            Console.WriteLine(
+                $"[SearchAPI Config] Key length: {value?.Trim().Length ?? 0}");
+        }
+    }
+}
+
+
 // Thư mục dữ liệu của ứng dụng
 var dataPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
 Directory.CreateDirectory(dataPath);
@@ -108,6 +130,9 @@ builder.Services.AddRateLimiter(options =>
             });
     });
 });
+
+// Chức năng upload ảnh lên blog
+builder.Services.AddScoped<BlogImageService>();
 
 var app = builder.Build();
 

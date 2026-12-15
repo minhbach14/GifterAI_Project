@@ -1,0 +1,16 @@
+﻿@model BlogPostFormViewModel
+@{ 
+    ViewData["Title"] = "Thêm bài viết";
+}
+
+<h1 class="h3 mb-3">Thêm bài viết</h1>
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="card p-4">
+    <partial name="_BlogPostForm" model="Model" />
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+</form>
+@section Scripts { 
+    <partial name="_AdminValidationScriptsPartial" /> 
+}

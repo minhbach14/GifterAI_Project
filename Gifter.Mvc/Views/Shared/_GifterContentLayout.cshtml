@@ -1,0 +1,22 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Gifter AI</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+    <header class="bg-white border-bottom">
+        <nav class="container py-3 d-flex flex-wrap gap-3 align-items-center">
+            <a class="fw-bold text-decoration-none text-dark" asp-area="" asp-controller="Home" asp-action="Index">Gifter AI</a>
+            <a asp-area="" asp-controller="Home" asp-action="Index">AI Chat</a>
+            <a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a>
+            <a asp-area="" asp-controller="Pricing" asp-action="Index">Gói AI</a>
+        </nav>
+    </header>
+    <main class="container py-4">@RenderBody()</main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

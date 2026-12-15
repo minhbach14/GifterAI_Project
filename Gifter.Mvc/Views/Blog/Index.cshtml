@@ -1,0 +1,62 @@
+﻿@model IEnumerable<Gifter.Mvc.Models.BlogPost>
+@using System.Globalization
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "/Views/Shared/_BlogLayout.cshtml";
+    ViewData["Title"] = "Cẩm nang tặng quà";
+    var posts = Model.ToList();
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+    var featured = posts.FirstOrDefault();
+}
+<section class="gb-hero">
+    <div class="gb-wrap">
+        <p class="gb-kicker">GIFTER JOURNAL / CẨM NANG LỰA CHỌN QUÀ TẶNG</p>
+        <h1>Trao món quà.<br /><em>Gửi điều ý nghĩa.</em></h1>
+        <p class="gb-intro">Những câu chuyện, ý tưởng và bí quyết chọn quà cho những người quan trọng trong cuộc sống của bạn.</p>
+        @if (featured is not null) { <a class="gb-text-link" href="#articles">Khám phá bài viết <span aria-hidden="true">↓</span></a> }
+    </div>
+</section>
+<div class="gb-wrap gb-listing" id="articles">
+    @if (featured is not null)
+    {
+        <div class="gb-section-label"><span>BÀI VIẾT MỚI NHẤT</span><span>01 / JOURNAL</span></div>
+        <article class="gb-feature">
+            <a class="gb-cover gb-feature-cover" asp-action="Details" asp-route-id="@featured.Slug" aria-label="@featured.Title">
+                @if (!string.IsNullOrWhiteSpace(featured.CoverImageUrl)) { <img src="@featured.CoverImageUrl" alt="" fetchpriority="high" /> }
+                else { <span class="gb-placeholder">Gifter<br /><em>Journal.</em></span> }
+            </a>
+            <div class="gb-feature-copy">
+                <div class="gb-meta"><span>@(featured.Category?.Name ?? "Cẩm nang")</span><time datetime="@((featured.PublishedAt ?? featured.CreatedAt).ToString("yyyy-MM-dd"))">@((featured.PublishedAt ?? featured.CreatedAt).ToString("dd/MM/yyyy", culture))</time></div>
+                <h2><a asp-action="Details" asp-route-id="@featured.Slug">@featured.Title</a></h2>
+                <p>@featured.Summary</p>
+                <a class="gb-text-link" asp-action="Details" asp-route-id="@featured.Slug">Đọc bài viết <span aria-hidden="true">↗</span></a>
+            </div>
+        </article>
+        @if (posts.Count > 1)
+        {
+            <div class="gb-section-heading"><h2>Khám phá thêm</h2><span>@(posts.Count - 1) bài viết</span></div>
+            <div class="gb-grid">
+                @foreach (var post in posts.Skip(1))
+                {
+                    <article class="gb-card">
+                        <a class="gb-cover" asp-action="Details" asp-route-id="@post.Slug" aria-label="@post.Title">
+                            @if (!string.IsNullOrWhiteSpace(post.CoverImageUrl)) { <img src="@post.CoverImageUrl" alt="" loading="lazy" /> }
+                            else { <span class="gb-placeholder">Gifter<br /><em>Journal.</em></span> }
+                        </a>
+                        <div class="gb-card-copy">
+                            <div class="gb-meta"><span>@(post.Category?.Name ?? "Cẩm nang")</span><time datetime="@((post.PublishedAt ?? post.CreatedAt).ToString("yyyy-MM-dd"))">@((post.PublishedAt ?? post.CreatedAt).ToString("dd/MM/yyyy", culture))</time></div>
+                            <h3><a asp-action="Details" asp-route-id="@post.Slug">@post.Title</a></h3>
+                            <p>@post.Summary</p>
+                            <a class="gb-text-link" asp-action="Details" asp-route-id="@post.Slug">Đọc bài viết <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="gb-empty"><h2>Những câu chuyện đang được chuẩn bị.</h2><p>Chưa có bài viết công khai. Bạn có thể khám phá ý tưởng với Gifter AI.</p><a class="gb-button" asp-controller="Home" asp-action="Index">Tìm ý tưởng quà</a></div>
+    }
+    <partial name="_BlogCta" />
+</div>
