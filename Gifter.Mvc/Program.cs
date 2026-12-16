@@ -5,9 +5,32 @@ using Gifter.Mvc.Services.ProductSearch;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
+
+if (builder.Environment.IsDevelopment())
+{
+    const string keyName = "SearchApi:ApiKey";
+
+    Console.WriteLine(
+        $"Environment: {builder.Environment.EnvironmentName}");
+
+    foreach (var provider in
+        ((IConfigurationRoot)configuration).Providers.Reverse())
+    {
+        if (provider.TryGet(keyName, out var value))
+        {
+            Console.WriteLine(
+                $"[SearchAPI Config] Source: {provider}");
+
+            Console.WriteLine(
+                $"[SearchAPI Config] Key length: {value?.Trim().Length ?? 0}");
+        }
+    }
+}
+
 
 // Thư mục dữ liệu của ứng dụng
 var dataPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
@@ -80,6 +103,7 @@ builder.Services.AddTransient<IProductSearchProvider, LazadaSearch>();
 // Service điều phối tìm kiếm và gợi ý quà tặng
 builder.Services.AddScoped<ProductSearchService>();
 builder.Services.AddScoped<GiftAdvisor>();
+builder.Services.AddScoped<IGiftExploreService, GiftExploreService>();
 
 // Gemini AI
 builder.Services.AddOptions<GeminiOptions>().BindConfiguration("Gemini");
@@ -108,6 +132,9 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
+// Chức năng upload ảnh lên blog
+builder.Services.AddScoped<BlogImageService>();
+
 var app = builder.Build();
 
 // Middleware
@@ -120,10 +147,41 @@ app.UseExceptionHandler(error => error.Run(async context =>
 
 app.UseStaticFiles();
 app.UseRouting();
+app.Use(async (context, next) =>
+{
+    var area = context.GetRouteValue("area")?.ToString();
+
+    if (string.Equals(
+        area, "Admin",
+        StringComparison.OrdinalIgnoreCase))
+    {
+        var ip = context.Connection.RemoteIpAddress;
+
+        if (ip?.IsIPv4MappedToIPv6 == true)
+            ip = ip.MapToIPv4();
+
+        if (!app.Environment.IsDevelopment()
+            || ip is null
+            || !IPAddress.IsLoopback(ip))
+        {
+            context.Response.StatusCode = 404;
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseRateLimiter();
 
 // Routing
 app.MapControllers();
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}"
+);
+
+
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
 
 await app.RunAsync();

@@ -1,0 +1,55 @@
+﻿@inject Gifter.Mvc.Services.SiteAssets Assets
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Khám phá các gói lượt tư vấn quà tặng của Gifter AI." />
+    <title>@ViewData["Title"] | Gifter AI</title>
+    <link rel="icon" href="~/assets/images/icon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght%40300;400;500;600&amp;family=Plus+Jakarta+Sans:wght%40400;600;700;800&amp;display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/gifter-pricing.css" asp-append-version="true" />
+</head>
+<body class="gp-page">
+    <a class="gp-skip" href="#main-content">Chuyển đến nội dung</a>
+    <header class="gp-header">
+        <div class="gp-wrap gp-nav">
+            <a class="gp-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Gifter AI — Trang chủ">
+                <span class="gp-brand-mark" aria-hidden="true">
+                @if (Assets.HasLogo)
+                {
+                    <img src="~/assets/images/logo-white.svg" alt="" width="42" height="42" />
+                }
+                </span>
+                <span>Gifter<span class="gp-dot">.</span><small>AI GIFT FINDER</small></span>
+            </a>
+            <nav class="gp-nav-links" aria-label="Điều hướng chính">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Tìm quà</a>
+                <a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a>
+                <a asp-area="" asp-controller="Pricing" asp-action="Index" aria-current="page">Gói AI</a>
+            </nav>
+            <a class="gp-btn gp-btn-nav" asp-area="" asp-controller="Home" asp-action="Index">Thử Gifter AI <span aria-hidden="true">↗</span></a>
+        </div>
+    </header>
+    <main id="main-content">@RenderBody()</main>
+    <footer class="gp-footer">
+        <div class="gp-wrap gp-footer-inner">
+            <div><strong>Gifter AI<span class="gp-dot">.</span></strong><p>Gifts with a little thought.</p></div>
+            <nav aria-label="Liên kết cuối trang">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a>
+                <a href="#faq">Câu hỏi thường gặp</a>
+            </nav>
+            <small>© @DateTime.Now.Year Gifter AI</small>
+        </div>
+    </footer>
+    <script src="~/js/gifter-pricing.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

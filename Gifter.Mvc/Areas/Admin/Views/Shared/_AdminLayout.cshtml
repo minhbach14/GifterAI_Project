@@ -1,0 +1,111 @@
+﻿@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - Gifter AI Admin</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="~/css/gifter-admin.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    <div class="admin-shell">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <a class="admin-brand" asp-area="Admin" asp-controller="Home" asp-action="Index">gifter<span>.</span></a>
+            <div class="admin-brand-subtitle">ADMIN CENTER</div>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-label">QUẢN TRỊ</div>
+
+            <nav class="admin-nav">
+                <a class="admin-nav-link @(currentController == "Home" ? "active" : "")" asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a>
+                <a class="admin-nav-link @(currentController == "AiPackages" ? "active" : "")" asp-area="Admin" asp-controller="AiPackages" asp-action="Index">Gói dịch vụ AI</a>
+                <a class="admin-nav-link @(currentController == "BlogCategories" ? "active" : "")" asp-area="Admin" asp-controller="BlogCategories" asp-action="Index">Chủ đề Blog</a>
+                <a class="admin-nav-link @(currentController == "BlogPosts" ? "active" : "")" asp-area="Admin" asp-controller="BlogPosts" asp-action="Index">Bài viết Blog</a>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-label">WEBSITE</div>
+
+            <nav class="admin-nav">
+                <a class="admin-nav-link" asp-area="" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+                <a class="admin-nav-link" asp-area="" asp-controller="Pricing" asp-action="Index">Xem trang gói AI</a>
+                <a class="admin-nav-link" asp-area="" asp-controller="Blog" asp-action="Index">Xem Blog</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <div class="admin-user-name">Administrator</div>
+                    <div class="admin-user-role">Development</div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="admin-workspace">
+
+            <!-- HEADER -->
+            <header class="admin-header">
+
+                <div class="admin-breadcrumb">Quản trị<span>/</span>@ViewData["Title"]</div>
+
+                <div class="header-profile">
+                    <div class="admin-avatar">A</div>
+                    <span>Admin</span>
+                </div>
+
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <main class="admin-main">
+
+                @if (TempData["Success"] is string success)
+                {
+                    <div class="alert alert-success">
+                        @success
+                    </div>
+                }
+
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+
+                @RenderBody()
+
+            </main>
+
+            <footer class="admin-footer">
+                &copy; @DateTime.Now.Year Gifter AI.
+                Administration Center.
+            </footer>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

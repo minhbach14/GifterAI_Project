@@ -29,7 +29,7 @@ public sealed partial class TikiSearch(
     {
         try
         {
-            using var response = await http.GetAsync(
+            using var response = await GetPageAsync(
                 "search?q=" + Uri.EscapeDataString(query), ct);
 
             if (!response.IsSuccessStatusCode)
@@ -97,6 +97,26 @@ public sealed partial class TikiSearch(
         }
 
         return [];
+    }
+
+    // Với từ khóa phổ biến, Tiki chuyển hướng sang trang danh mục (ví dụ /nen-thom/c8224).
+    // Chỉ đi theo một lần và chỉ trong tiki.vn.
+    private async Task<HttpResponseMessage> GetPageAsync(
+        string path,
+        CancellationToken ct)
+    {
+        var response = await http.GetAsync(path, ct);
+
+        if (response.StatusCode is not (HttpStatusCode.MovedPermanently or HttpStatusCode.Found)
+            || response.Headers.Location is not { } location
+            || !Uri.TryCreate(Tiki, location, out var target)
+            || !OnHost(target, "tiki.vn"))
+        {
+            return response;
+        }
+
+        response.Dispose();
+        return await http.GetAsync(target, ct);
     }
 
     // Đọc và chuẩn hóa thông tin từng sản phẩm

@@ -1,0 +1,35 @@
+﻿@model IEnumerable<BlogCategory>
+@{ 
+    ViewData["Title"] = "Chủ đề Blog"; 
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Chủ đề Blog</h1>
+    <a asp-action="Create" class="btn btn-primary">Thêm chủ đề</a>
+</div>
+
+<div class="card p-3 table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Tên chủ đề</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Sửa</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (!Model.Any()) { 
+        <p class="text-muted">Hãy tạo chủ đề trước khi thêm bài viết.</p> 
+    }
+</div>

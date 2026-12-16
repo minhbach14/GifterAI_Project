@@ -1,0 +1,25 @@
+﻿@model Gifter.Mvc.Models.BlogPost
+@using System.Globalization
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "/Views/Shared/_BlogLayout.cshtml";
+    ViewData["Title"] = Model.Title;
+    ViewData["Description"] = Model.Summary;
+    var date = Model.PublishedAt ?? Model.CreatedAt;
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+}
+<div class="gb-wrap gb-detail">
+    <a class="gb-text-link gb-back" asp-action="Index"><span aria-hidden="true">←</span> Tất cả bài viết</a>
+    <article>
+        <header class="gb-article-head">
+            <div class="gb-meta"><span>@(Model.Category?.Name ?? "Cẩm nang")</span><time datetime="@date.ToString("yyyy-MM-dd")">@date.ToString("dd/MM/yyyy", culture)</time></div>
+            <h1>@Model.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Summary)) { <p>@Model.Summary</p> }
+            <div class="gb-byline">Gifter Journal</div>
+        </header>
+        @if (!string.IsNullOrWhiteSpace(Model.CoverImageUrl)) { <img class="gb-article-cover" src="@Model.CoverImageUrl" alt="Ảnh bìa bài viết" /> }
+        <div class="gb-prose">@Model.Content</div>
+    </article>
+    <partial name="_BlogCta" />
+    <a class="gb-text-link gb-back" asp-action="Index"><span aria-hidden="true">←</span> Tiếp tục khám phá Blog</a>
+</div>

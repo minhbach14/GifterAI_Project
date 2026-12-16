@@ -1,0 +1,48 @@
+﻿@inject Gifter.Mvc.Services.SiteAssets Assets
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Gifter AI</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Cẩm nang và cảm hứng tặng quà từ Gifter AI.")" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght%40300;400;500;600&amp;family=Plus+Jakarta+Sans:wght%40400;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/gifter-blog.css" asp-append-version="true" />
+</head>
+<body class="gb-page">
+    <a class="gb-skip" href="#main-content">Chuyển đến nội dung</a>
+    <header class="gb-header">
+        <div class="gb-wrap gb-nav">
+            <a class="gb-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="GIFTER — Trang chủ">
+                @if (Assets.HasLogo)
+                {
+                    <img src="~/assets/images/logo-white.svg" alt="" width="42" height="42" />
+                }
+
+                <span>
+                    Gifter<span class="gb-dot">.</span>
+                    <small>GIFTS WITH A LITTLE THOUGHT</small>
+                </span>
+            </a>
+            <nav aria-label="Điều hướng chính">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Tìm quà</a>
+                <a asp-area="" asp-controller="Blog" asp-action="Index" aria-current="page">Blog</a>
+                <a asp-area="" asp-controller="Pricing" asp-action="Index">Gói AI</a>
+            </nav>
+            <a class="gb-button" asp-area="" asp-controller="Home" asp-action="Index">Thử Gifter AI <span aria-hidden="true">↗</span></a>
+        </div>
+    </header>
+    <main id="main-content">@RenderBody()</main>
+    <footer class="gb-footer">
+        <div class="gb-wrap gb-footer-inner">
+            <div><a class="gb-brand" asp-area="" asp-controller="Home" asp-action="Index">Gifter<span>.</span></a><p>Món quà từ một chút sự thấu hiểu</p></div>
+            <nav aria-label="Liên kết cuối trang"><a asp-area="" asp-controller="Blog" asp-action="Index">Cẩm nang</a><a asp-area="" asp-controller="Pricing" asp-action="Index">Gói AI</a></nav>
+            <small>© @DateTime.Now.Year Gifter AI</small>
+        </div>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

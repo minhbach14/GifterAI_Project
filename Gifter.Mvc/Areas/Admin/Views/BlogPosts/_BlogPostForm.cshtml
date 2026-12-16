@@ -1,0 +1,38 @@
+﻿@model BlogPostFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input asp-for="Id" type="hidden" />
+
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Slug" class="form-label"></label>
+    <input asp-for="Slug" class="form-control" />
+    <span asp-validation-for="Slug" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="CategoryId" class="form-label"></label>
+    <select asp-for="CategoryId" asp-items="ViewBag.CategoryList" class="form-select">
+        <option value="0">-- Chọn chủ đề --</option>
+    </select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Summary" class="form-label"></label>
+    <textarea asp-for="Summary" rows="3" class="form-control"></textarea>
+    <span asp-validation-for="Summary" class="text-danger"></span>
+</div>
+<div class="mb-3"><label asp-for="Content" class="form-label"></label><textarea asp-for="Content" rows="12" class="form-control"></textarea><span asp-validation-for="Content" class="text-danger"></span></div>
+<div class="mb-3">
+    <label asp-for="ImageFile" class="form-label"></label>
+    @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+    { <img src="@Model.CoverImageUrl" style="max-width:220px" class="d-block rounded mb-2" alt="Ảnh hiện tại" /> }
+    <input asp-for="ImageFile" type="file" accept=".jpg,.jpeg,.png" class="form-control" />
+    <span asp-validation-for="ImageFile" class="text-danger"></span>
+</div>
+<div class="form-check mb-3"><input asp-for="IsPublished" class="form-check-input" /><label asp-for="IsPublished" class="form-check-label"></label></div>
