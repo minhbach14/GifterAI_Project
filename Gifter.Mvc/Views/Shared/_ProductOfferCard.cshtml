@@ -1,0 +1,34 @@
+@model ProductOffer
+@{
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    var price = Model.Price.ToString("N0", vi) + " đ";
+    var details = new List<string>();
+    if (Model.Rating is > 0) { details.Add("★ " + Model.Rating.Value.ToString("0.0", vi)); }
+    if (Model.SoldCount is > 0) { details.Add("Đã bán " + Model.SoldCount.Value.ToString("N0", vi)); }
+    if (!string.IsNullOrWhiteSpace(Model.ShopName)) { details.Add(Model.ShopName); }
+    var prompt = $"Mình đang cân nhắc tặng món \"{Model.Name}\" (khoảng {price}). Món này hợp với ai, dịp nào, và có gợi ý nào tương tự không?";
+}
+<article class="offer-card">
+    <div class="offer-card-image">
+        @if (Model.ImageUrl is not null)
+        {
+            <img src="@Model.ImageUrl" alt="" loading="lazy" referrerpolicy="no-referrer">
+        }
+        else
+        {
+            <span data-icon="gift" aria-hidden="true"></span>
+        }
+        <span class="offer-card-platform">@Model.Platform</span>
+    </div>
+    <div class="offer-card-body">
+        <h3 title="@Model.Name">@Model.Name</h3>
+        <p class="offer-card-details">@string.Join(" · ", details)</p>
+        <p class="offer-card-price">@price</p>
+        <a class="button offer-card-buy" href="@Model.Url" target="_blank" rel="noopener noreferrer">
+            Xem trên @Model.Platform <span data-icon="external"></span>
+        </a>
+        <a class="text-button" asp-controller="Home" asp-action="Index" asp-route-prompt="@prompt">
+            <span data-icon="sparkles"></span> Hỏi AI về món quà này
+        </a>
+    </div>
+</article>
