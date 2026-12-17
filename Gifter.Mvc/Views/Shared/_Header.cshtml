@@ -17,14 +17,11 @@
         <div class="header-menu" id="header-menu">
             <nav class="main-nav" aria-label="Điều hướng chính">
                 <a href="/Blog">Blog</a>
-                <a href="#how-it-works">Cách hoạt động</a>
-                <a href="#find-a-gift" class="active" aria-current="page">Tìm quà <span data-icon="sparkles"></span></a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">Cách hoạt động</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="find-a-gift">Tìm quà <span data-icon="sparkles"></span></a>
                 <a href="/Pricing">Gói AI</a>
             </nav>
-            <div class="auth-actions">
-                <button type="button" class="login-link" data-auth="login">Đăng nhập</button>
-                <button type="button" class="button button-small" data-auth="signup">Đăng ký <span data-icon="arrow-right"></span></button>
-            </div>
+            <partial name="_LoginPartial" />
         </div>
     </div>
 </header>

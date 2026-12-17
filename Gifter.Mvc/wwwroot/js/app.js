@@ -26,7 +26,6 @@
         friend: 'Mình muốn tặng quà tốt nghiệp cho bạn thân, 22 tuổi, thích viết nhật ký và những món đồ sáng tạo. Ngân sách dưới 300k.'
     };
 
-    let toastAuthMode = 'login';
 
     // Switch Describe / Guide composer
     function switchTab(mode, focus = false) {
@@ -373,30 +372,7 @@
         $('gift-prompt').focus({ preventScroll: true });
     });
 
-    // Popup Đăng ký/Đăng nhập 
-
-    function openAuth(mode) {
-        toastAuthMode=mode;
-        const signup=mode==='signup';
-        $('auth-form').reset();
-        $('auth-message').hidden = true;
-        $('name-field').hidden = !signup;
-        $('auth-name').required = signup;
-        $('auth-title').textContent = signup ? 'Bắt đầu hành trình gửi thương' : 'Mừng bạn quay lại';
-        $('auth-submit').textContent = signup ? 'Xem thử đăng ký' : 'Xem thử đăng nhập';
-        $('auth-switch').textContent = signup ? 'Đã có tài khoản? Xem giao diện đăng nhập' : 'Chưa có tài khoản? Xem giao diện đăng ký';
-        $('auth-password').autocomplete = signup ? 'new-password' : 'current-password';
-        if (!$('auth-dialog').open) $('auth-dialog').showModal();
-    }
-
-    document.addEventListener('open-auth', event => openAuth(event.detail));
-    $('auth-switch').addEventListener('click', () => openAuth(toastAuthMode === 'login' ? 'signup' : 'login'));
-    $('auth-form').addEventListener('submit', event => {
-        event.preventDefault();
-        $('auth-message').textContent = 'Biểu mẫu hợp lệ. Đăng nhập / đăng ký thật sẽ hoạt động khi kết nối máy chủ. Thông tin bạn nhập không được gửi hoặc lưu.';
-        $('auth-message').hidden = false;
-        $('auth-password').value = '';
-    });
+    // Popup còn lại (Pricing)
     document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
     document.querySelectorAll('dialog').forEach(dialog=>{
         dialog.addEventListener('click', event => {
@@ -405,7 +381,6 @@
                 if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
             }
         });
-        dialog.addEventListener('close', () => { if (dialog.id === 'auth-dialog') $('auth-form').reset(); });
     });
 
 })();

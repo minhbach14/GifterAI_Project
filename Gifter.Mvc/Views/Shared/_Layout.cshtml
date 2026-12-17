@@ -6,7 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="gifter-csrf" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
-    <title>GIFTER | Free AI Gift Finder</title>
+    <title>@(ViewData["Title"] is string title ? $"{title} | Gifter AI" : "GIFTER | Free AI Gift Finder")</title>
+    <link rel="stylesheet" href="~/css/gifter-account.css" asp-append-version="true">
     @if (Assets.HasIcon)
     {
         <link rel="icon" href="~/assets/images/icon.svg">
@@ -25,7 +26,6 @@
     <partial name="_Header" />
     @RenderBody()
     <partial name="_Footer" />
-    @await RenderSectionAsync("Dialogs", required: false)
     <div id="toast" class="toast" role="status" hidden></div>
     <noscript><p class="noscript">Bật JavaScript để gửi yêu cầu và xem gợi ý quà.</p></noscript>
 </body>

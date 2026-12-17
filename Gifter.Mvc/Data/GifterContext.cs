@@ -1,5 +1,6 @@
 using Gifter.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic;
 
 namespace Gifter.Mvc.Data;
 
@@ -9,6 +10,7 @@ public abstract class GifterContext(DbContextOptions options) : DbContext(option
     public DbSet<AiPackage> AiPackages => Set<AiPackage>();
     public DbSet<BlogCategory> BlogCategories => Set<BlogCategory>();
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
+    public DbSet<AppUser> Users => Set<AppUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,10 +37,16 @@ public abstract class GifterContext(DbContextOptions options) : DbContext(option
         // Blog Posts
         var blogs = modelBuilder.Entity<BlogPost>();
         blogs.HasIndex(x => x.Slug).IsUnique();
-
         blogs.HasOne(x => x.Category).WithMany(x => x.Posts)
         .HasForeignKey(x => x.CategoryId)
         .OnDelete(DeleteBehavior.Restrict);
+
+        // User Account 
+        var users = modelBuilder.Entity<AppUser>();
+        users.Property(u => u.Email).HasMaxLength(100);
+        users.HasIndex(u => u.Email).IsUnique();
+        users.Property(u => u.FullName).HasMaxLength(100);
+        users.Property(u => u.Role).HasMaxLength(20);
     }
 }
 

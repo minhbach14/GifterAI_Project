@@ -14,6 +14,4 @@
     matchMedia('(min-width: 981px)').addEventListener('change', event => { if(event.matches)closeMenu(); });
     const onScroll=() => header.classList.toggle('scrolled',scrollY>16);
     addEventListener('scroll',onScroll,{passive:true}); onScroll();
-    document.querySelectorAll('[data-auth]').forEach(button => button.addEventListener('click', () => document.dispatchEvent(new CustomEvent('open-auth',{detail:button.dataset.auth}))));
-    document.querySelector('[data-open-pricing]')?.addEventListener('click', () => document.getElementById('pricing-dialog')?.showModal());
   })();

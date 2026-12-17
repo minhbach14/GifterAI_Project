@@ -1,0 +1,17 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Tài khoản";
+}
+<main class="account-page" id="main-content">
+    <section class="account-card account-single">
+        <p class="account-kicker">TÀI KHOẢN GIFTER</p>
+        <h1>Chào @User.Identity?.Name<span>.</span></h1>
+        <dl class="account-details">
+            <dt>Email</dt>
+            <dd>@User.FindFirstValue(ClaimTypes.Email)</dd>
+            <dt>Loại tài khoản</dt>
+            <dd>@(User.IsInRole(Roles.Admin) ? "Quản trị viên" : "Khách hàng")</dd>
+        </dl>
+        <a class="button" asp-area="" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+    </section>
+</main>

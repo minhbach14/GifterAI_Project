@@ -5,7 +5,7 @@ using Gifter.Mvc.Services.ProductSearch;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using System.Net;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;
@@ -56,6 +56,27 @@ builder.Services.AddDbContext<SqliteGifterContext>(
 
 builder.Services.AddScoped<GifterContext>(
     services => services.GetRequiredService<SqliteGifterContext>());
+
+// Authentication + Cookies
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromDays(7);
+
+        options.SlidingExpiration = true;
+
+        // Cookies 
+        options.Cookie.Name = "Gifter.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+
+        // HTTP -> HTTPS 
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    });
+builder.Services.AddAuthorization();
 
 // Các service dùng chung
 builder.Services.AddScoped<GiftStore>();
@@ -116,6 +137,7 @@ builder.Services.AddHttpClient<GeminiClient>(client =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    // Policy gift-search
     options.AddPolicy("gift-search", context =>
     {
         var identity = context.RequestServices
@@ -129,12 +151,30 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             });
     });
+    // Policy account-auth
+    options.AddPolicy("account-auth", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new()
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(5),
+            QueueLimit = 0
+        }));
 });
 
 // Chức năng upload ảnh lên blog
 builder.Services.AddScoped<BlogImageService>();
 
 var app = builder.Build();
+
+if (configuration.GetValue<bool>("seed-admin"))
+{
+    await DbInitializer.InitializeAsync(
+        app.Services,
+        configuration
+    );
+
+    return;
+}
 
 // Middleware
 app.UseExceptionHandler(error => error.Run(async context =>
@@ -146,32 +186,10 @@ app.UseExceptionHandler(error => error.Run(async context =>
 
 app.UseStaticFiles();
 app.UseRouting();
-app.Use(async (context, next) =>
-{
-    var area = context.GetRouteValue("area")?.ToString();
-
-    if (string.Equals(
-        area, "Admin",
-        StringComparison.OrdinalIgnoreCase))
-    {
-        var ip = context.Connection.RemoteIpAddress;
-
-        if (ip?.IsIPv4MappedToIPv6 == true)
-            ip = ip.MapToIPv4();
-
-        if (!app.Environment.IsDevelopment()
-            || ip is null
-            || !IPAddress.IsLoopback(ip))
-        {
-            context.Response.StatusCode = 404;
-            return;
-        }
-    }
-
-    await next();
-});
+app.UseAuthentication();
 
 app.UseRateLimiter();
+app.UseAuthorization();
 
 // Routing
 app.MapControllers();
