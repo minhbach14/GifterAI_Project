@@ -1,5 +1,3 @@
-using System;
-
 namespace Gifter.Mvc.Models;
 
 public static class Roles

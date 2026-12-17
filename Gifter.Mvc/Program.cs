@@ -184,6 +184,12 @@ app.UseExceptionHandler(error => error.Run(async context =>
         statusCode: StatusCodes.Status500InternalServerError).ExecuteAsync(context);
 }));
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();

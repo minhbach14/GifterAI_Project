@@ -1,6 +1,5 @@
 using Gifter.Mvc.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.VisualBasic;
 
 namespace Gifter.Mvc.Data;
 

@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Gifter.Mvc.Migrations.Sqlite;
 using Gifter.Mvc.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

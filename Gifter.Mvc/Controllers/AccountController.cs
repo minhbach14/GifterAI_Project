@@ -76,6 +76,11 @@ public class AccountController : Controller
         }
         await SignInAsync(user, vm.RememberMe);
         if (Url.IsLocalUrl(vm.ReturnUrl)) return LocalRedirect(vm.ReturnUrl!);
+        // Admin thì tới Dashboard 
+        if (user.Role == Roles.Admin)
+        {
+            return RedirectToAction("Index", "Home", new { area = "Admin" });
+        }
         return RedirectToAction("Index", "Home", new { area = "" });
     }
 
