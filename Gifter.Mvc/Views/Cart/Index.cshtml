@@ -1,0 +1,64 @@
+@using Gifter.Mvc.Services
+@model CartViewModel
+@{
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/wishlist-cart.css" asp-append-version="true">
+}
+
+<main id="main-content" class="list-page">
+    <h1>Giỏ hàng gói AI</h1>
+    @if (TempData["CartMessage"] is string message)
+    {
+        <p class="cart-message" role="status">@message</p>
+    }
+    @if (Model.Items.Count == 0)
+    {
+        <section class="list-empty">
+            <h2>Giỏ hàng đang trống</h2>
+            <p>Chọn một gói lượt AI để Gifter tiếp tục gợi ý quà cho bạn.</p>
+            <a class="button" asp-controller="Pricing" asp-action="Index">Xem các gói AI</a>
+        </section>
+    }
+    else
+    {
+        <div class="cart-layout">
+            <ul class="list-items">
+                @foreach (var item in Model.Items)
+                {
+                    <li class="cart-item">
+                        <div class="list-item-info">
+                            <h2>@item.Name</h2>
+                            <p>@item.Credits.ToString("N0", vi) lượt AI · @item.UnitPrice.ToString("N0", vi) đ / gói</p>
+                        </div>
+                        <form asp-action="Update" method="post" class="cart-quantity">
+                            <input type="hidden" name="packageId" value="@item.PackageId">
+                            <label class="sr-only" for="quantity-@item.PackageId">Số lượng @item.Name</label>
+                            <input id="quantity-@item.PackageId" name="quantity" type="number" min="1" max="@SessionCartService.MaxQuantity" value="@item.Quantity" required>
+                            <button type="submit" class="button button-outline">Cập nhật</button>
+                        </form>
+                        <strong class="cart-line-total">@item.LineTotal.ToString("N0", vi) đ</strong>
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="packageId" value="@item.PackageId">
+                            <button type="submit" class="text-button" aria-label="Xóa @item.Name khỏi giỏ">Xóa</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+            <aside class="cart-summary" aria-label="Tổng giỏ hàng">
+                <dl>
+                    <dt>Tổng lượt AI</dt><dd>@Model.TotalCredits.ToString("N0", vi)</dd>
+                    <dt>Tổng tiền</dt><dd class="cart-total">@Model.Total.ToString("N0", vi) đ</dd>
+                </dl>
+                <button type="button" class="button" disabled>Thanh toán</button>
+                <p>Chức năng đặt hàng và thanh toán đang được phát triển.</p>
+                <a class="text-button" asp-controller="Pricing" asp-action="Index">Chọn thêm gói</a>
+                <form asp-action="Clear" method="post">
+                    <button type="submit" class="text-button">Xóa toàn bộ giỏ</button>
+                </form>
+            </aside>
+        </div>
+    }
+</main>

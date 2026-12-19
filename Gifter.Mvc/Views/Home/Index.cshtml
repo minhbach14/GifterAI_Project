@@ -1,4 +1,5 @@
 @model HomeViewModel
+@inject Gifter.Mvc.Services.IWishlistService Wishlist
 
 @section Styles {
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
@@ -9,7 +10,8 @@
     data-request-timeout-ms="@Model.RequestTimeoutMs"
     data-find-url="@Url.Action("Find", "Gifts")"
     data-refine-url="@Url.Action("Refine", "Gifts")"
-    data-feedback-url="@Url.Action("Feedback", "Gifts")">
+    data-feedback-url="@Url.Action("Feedback", "Gifts")"
+    data-wishlist-urls="@System.Text.Json.JsonSerializer.Serialize(Wishlist.GetItems().Select(item => item.Url))">
     <partial name="_GiftFinder" model="Model" />
     <partial name="_GiftResults" />
     <partial name="_HowItWorks" />
@@ -19,6 +21,7 @@
 @section Scripts {
     <script src="~/js/config.js" asp-append-version="true" defer></script>
     <script src="~/js/utils.js" asp-append-version="true" defer></script>
+    <script src="~/js/wishlist.js" asp-append-version="true" defer></script>
     <script src="~/js/gift-service.js" asp-append-version="true" defer></script>
     <script src="~/js/product-card.js" asp-append-version="true" defer></script>
     <script src="~/js/app.js" asp-append-version="true" defer></script>

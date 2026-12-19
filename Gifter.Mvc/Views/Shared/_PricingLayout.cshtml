@@ -34,6 +34,7 @@
                 <a asp-area="" asp-controller="Home" asp-action="Index">Tìm quà</a>
                 <a asp-area="" asp-controller="Blog" asp-action="Index">Blog</a>
                 <a asp-area="" asp-controller="Pricing" asp-action="Index" aria-current="page">Gói AI</a>
+                <a class="gp-cart-link" asp-area="" asp-controller="Cart" asp-action="Index">Giỏ hàng @await Component.InvokeAsync("CartBadge")</a>
             </nav>
             <partial name="_LoginPartial" />
         </div>

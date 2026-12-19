@@ -48,13 +48,13 @@
                             <div class="gp-price"><strong>@price</strong><span>/ gói</span></div>
                             <div class="gp-credit"><span class="gp-credit-number">@item.Credits.ToString("N0", culture)</span> lượt AI</div>
                             @if (unitPrice != null && item.Price > 0) { <p class="gp-unit">Khoảng @unitPrice / lượt</p> } else { <p class="gp-unit">&nbsp;</p> }
-                            <a class="gp-btn gp-plan-cta @(featured || featuredId == null ? "gp-btn-primary" : "gp-btn-outline")" href="#purchase-info" data-plan-id="@item.Id" data-plan-name="@item.Name" data-plan-price="@price" data-plan-credits="@item.Credits.ToString("N0", culture)" aria-label="Chọn gói @item.Name">Chọn gói</a>
+                            <a class="gp-btn gp-plan-cta @(featured || featuredId == null ? "gp-btn-primary" : "gp-btn-outline")" href="#purchase-info" data-plan-id="@item.Id" data-plan-paid="@(item.Price > 0 ? "true" : "false")" data-plan-name="@item.Name" data-plan-price="@price" data-plan-credits="@item.Credits.ToString("N0", culture)" aria-label="Chọn gói @item.Name">Chọn gói</a>
                             <div class="gp-plan-features"><p>Tính năng của Gifter AI</p><ul><li>Gợi ý quà theo người nhận</li><li>Cá nhân hóa theo sở thích và dịp tặng</li><li>Đề xuất theo ngân sách</li><li>Khám phá sản phẩm từ các sàn</li></ul></div>
                         </article>
                     }
                 </div>
             }
-            <p class="gp-stage-note" id="purchase-info"><span aria-hidden="true">ⓘ</span> Phiên bản thử nghiệm: bạn có thể xem và chọn gói; chức năng mua, thanh toán và cấp lượt chưa được mở.</p>
+            <p class="gp-stage-note" id="purchase-info"><span aria-hidden="true">ⓘ</span> Phiên bản thử nghiệm: bạn có thể thêm gói vào giỏ hàng; chức năng thanh toán và cấp lượt chưa được mở.</p>
         </div>
     </div>
 </section>
@@ -71,7 +71,7 @@
     <div class="gp-faq-list">
         <details><summary>Credits là gì?</summary><p>Credits là đơn vị dự kiến để tính lượt sử dụng tính năng tư vấn của Gifter. Cơ chế trừ và cấp lượt sẽ được hoàn thiện ở phiên bản sau.</p></details>
         <details><summary>Các gói khác nhau như thế nào?</summary><p>Bạn có thể so sánh tên gói, giá, số lượt AI và mô tả do Gifter công bố. Hiện chưa có cơ chế phân quyền tính năng riêng theo gói.</p></details>
-        <details><summary>Tôi có thể mua gói ngay bây giờ không?</summary><p>Chưa. Bạn có thể xem và chọn gói để tham khảo; giỏ hàng, đặt hàng, thanh toán và cấp lượt đang trong phạm vi phát triển tiếp theo.</p></details>
+        <details><summary>Tôi có thể mua gói ngay bây giờ không?</summary><p>Chưa. Bạn có thể thêm gói vào giỏ hàng và xem tổng tiền; đặt hàng, thanh toán và cấp lượt đang trong phạm vi phát triển tiếp theo.</p></details>
         <details><summary>Gifter có trực tiếp bán quà tặng không?</summary><p>Không. Gifter hỗ trợ tìm ý tưởng và khám phá sản phẩm; giao dịch hàng hóa được thực hiện tại nhà bán hàng hoặc sàn cung cấp sản phẩm.</p></details>
     </div>
 </section>
@@ -80,7 +80,11 @@
     <form method="dialog" class="gp-dialog-close-form"><button class="gp-close" aria-label="Đóng" type="submit">x</button></form>
     <p class="gp-overline">GÓI BẠN ĐÃ CHỌN</p><h2 id="gp-dialog-title"></h2>
     <div class="gp-dialog-summary"><strong id="gp-dialog-price"></strong><span id="gp-dialog-credits"></span></div>
-    <p id="gp-dialog-note">Tính năng đăng ký và thanh toán chưa được mở. Lựa chọn này chỉ để tham khảo, không tạo đơn hàng hoặc trừ tiền.</p>
-    <a class="gp-btn gp-btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Trải nghiệm Gifter AI</a>
+    <p id="gp-dialog-note"></p>
+    <form id="gp-cart-form" asp-area="" asp-controller="Cart" asp-action="Add" method="post">
+        <input type="hidden" name="packageId" value="">
+        <button class="gp-btn gp-btn-primary" type="submit">Thêm vào giỏ hàng</button>
+    </form>
+    <a class="gp-btn gp-dialog-back" asp-area="" asp-controller="Home" asp-action="Index">Trải nghiệm Gifter AI</a>
     <form method="dialog"><button class="gp-btn gp-dialog-back" type="submit">Tiếp tục xem gói</button></form>
 </dialog>

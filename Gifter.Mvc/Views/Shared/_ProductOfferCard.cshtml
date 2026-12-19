@@ -1,5 +1,7 @@
 @model ProductOffer
+@inject Gifter.Mvc.Services.IWishlistService Wishlist
 @{
+    var saved = Wishlist.Contains(Model.Url);
     var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
     var price = Model.Price.ToString("N0", vi) + " đ";
     var details = new List<string>();
@@ -18,6 +20,10 @@
         {
             <span data-icon="gift" aria-hidden="true"></span>
         }
+        <button type="button" class="offer-card-save" data-wishlist-toggle aria-pressed="@(saved ? "true" : "false")"
+                aria-label="Lưu @Model.Name vào yêu thích"
+                data-name="@Model.Name" data-price="@Model.Price" data-url="@Model.Url"
+                data-image-url="@Model.ImageUrl" data-platform="@Model.Platform"><span data-icon="heart"></span></button>
         <span class="offer-card-platform">@Model.Platform</span>
     </div>
     <div class="offer-card-body">

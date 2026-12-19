@@ -1,0 +1,69 @@
+@model WishlistViewModel
+@{
+    var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    (string? Value, string Label)[] sorts = [(null, "Mới lưu"), ("price-asc", "Giá thấp đến cao"), ("price-desc", "Giá cao đến thấp")];
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/wishlist-cart.css" asp-append-version="true">
+}
+
+<main id="main-content" class="list-page">
+    <h1>Quà tặng yêu thích</h1>
+    @if (Model.Items.Count == 0)
+    {
+        <section class="list-empty">
+            <h2>Chưa có món quà nào</h2>
+            <p>Bấm biểu tượng trái tim trên sản phẩm bạn thích để lưu lại và so sánh giá tại đây.</p>
+            <a class="button" asp-controller="Explore" asp-action="Index">Khám phá sản phẩm</a>
+            <a class="button button-outline" asp-controller="Home" asp-action="Index">Nhờ AI gợi ý</a>
+        </section>
+    }
+    else
+    {
+        <p class="list-intro">@Model.Items.Count món, lưu tạm trong phiên trình duyệt này.</p>
+        <nav class="list-sorts" aria-label="Sắp xếp">
+            @foreach (var sort in sorts)
+            {
+                <a asp-action="Index" asp-route-sortBy="@sort.Value" aria-current="@(Model.SortBy == sort.Value ? "true" : null)">@sort.Label</a>
+            }
+        </nav>
+        <ul class="list-items">
+            @foreach (var item in Model.Items)
+            {
+                <li class="list-item">
+                    <div class="list-item-image">
+                        @if (item.ImageUrl is not null)
+                        {
+                            <img src="@item.ImageUrl" alt="" loading="lazy" referrerpolicy="no-referrer">
+                        }
+                        else
+                        {
+                            <span data-icon="gift" aria-hidden="true"></span>
+                        }
+                    </div>
+                    <div class="list-item-info">
+                        <h2>@item.Name</h2>
+                        <p>@item.Platform</p>
+                    </div>
+                    <div class="list-item-price">
+                        <strong>@(item.Price is { } price ? price.ToString("N0", vi) + " đ" : "Chưa có giá")</strong>
+                        @if (item.Price is not null && item.Price == Model.LowestPrice)
+                        {
+                            <span class="lowest-price">Giá thấp nhất</span>
+                        }
+                    </div>
+                    <div class="list-item-actions">
+                        <a class="button" href="@item.Url" target="_blank" rel="noopener noreferrer">Đến nơi bán <span data-icon="external"></span></a>
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="url" value="@item.Url">
+                            <input type="hidden" name="sortBy" value="@Model.SortBy">
+                            <button type="submit" class="text-button" aria-label="Bỏ lưu @item.Name">Bỏ lưu</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+        <p class="list-note">Giá được ghi lại lúc bạn lưu và có thể đã thay đổi tại nơi bán.</p>
+    }
+</main>

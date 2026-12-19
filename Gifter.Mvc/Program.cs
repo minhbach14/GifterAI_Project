@@ -126,6 +126,20 @@ builder.Services.AddScoped<ProductSearchService>();
 builder.Services.AddScoped<GiftAdvisor>();
 builder.Services.AddScoped<IGiftExploreService, GiftExploreService>();
 
+// Session lưu tạm danh sách yêu thích và giỏ hàng gói AI
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = "Gifter.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromHours(2);
+});
+builder.Services.AddScoped<IWishlistService, SessionWishlistService>();
+builder.Services.AddScoped<ICartService, SessionCartService>();
+
 // Gemini AI
 builder.Services.AddOptions<GeminiOptions>().BindConfiguration("Gemini");
 builder.Services.AddHttpClient<GeminiClient>(client =>
@@ -197,6 +211,7 @@ app.UseAuthentication();
 
 app.UseRateLimiter();
 app.UseAuthorization();
+app.UseSession();
 
 // Routing
 app.MapControllers();

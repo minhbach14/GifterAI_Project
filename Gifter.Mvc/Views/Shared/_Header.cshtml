@@ -27,7 +27,11 @@
                 <a asp-area="" asp-controller="Explore" asp-action="Index" class="@(isExplore ? "active" : null)" aria-current="@(isExplore ? "page" : null)">Khám phá</a>
                 <a href="/Pricing">Gói AI</a>
             </nav>
-            <partial name="_LoginPartial" />
+            <div class="auth-actions">
+                <a class="header-count-link" asp-area="" asp-controller="Wishlist" asp-action="Index" aria-label="Quà tặng yêu thích" title="Quà tặng yêu thích"><span data-icon="heart"></span>@await Component.InvokeAsync("WishlistBadge")</a>
+                <a class="header-count-link" asp-area="" asp-controller="Cart" asp-action="Index" aria-label="Giỏ hàng gói AI" title="Giỏ hàng gói AI"><span data-icon="cart"></span>@await Component.InvokeAsync("CartBadge")</a>
+                <partial name="_LoginPartial" />
+            </div>
         </div>
     </div>
 </header>
