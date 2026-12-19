@@ -6,8 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gifter.Mvc.Areas.Admin.Controllers;
 
-[Area("Admin")]
-public class BlogCategoriesController : Controller
+public class BlogCategoriesController : AdminBaseController
 {
     private readonly SqliteGifterContext _db;
     public BlogCategoriesController(SqliteGifterContext db) => _db = db;

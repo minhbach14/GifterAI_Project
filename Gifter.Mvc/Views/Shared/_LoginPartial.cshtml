@@ -1,0 +1,20 @@
+﻿@using Gifter.Mvc.Models
+
+<div class="auth-actions account-nav">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="account-nav-link account-nav-name" asp-area="" asp-controller="Account" asp-action="Index" title="@User.Identity.Name">@User.Identity.Name</a>
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a class="account-nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index">Quản trị</a>
+        }
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="account-nav-primary">Đăng xuất</button>
+        </form>
+    }
+    else
+    {
+        <a class="account-nav-link" asp-area="" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+        <a class="account-nav-primary" asp-area="" asp-controller="Account" asp-action="Register">Đăng ký</a>
+    }
+</div>

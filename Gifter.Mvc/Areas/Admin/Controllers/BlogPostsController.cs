@@ -9,8 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gifter.Mvc.Areas.Admin.Controllers;
 
-[Area("Admin")]
-public class BlogPostsController : Controller
+public class BlogPostsController : AdminBaseController
 {
     private readonly SqliteGifterContext _db;
     private readonly BlogImageService _images;

@@ -1,0 +1,35 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<main class="account-page" id="main-content">
+    <div class="account-shell">
+        <section class="account-intro">
+            <p class="account-kicker">GIFTS WITH A LITTLE THOUGHT</p>
+            <h1>Mừng bạn<br />quay lại<span>.</span></h1>
+            <p>Mỗi món quà đều bắt đầu từ một chút thấu hiểu. Tiếp tục hành trình tìm quà cùng Gifter.</p>
+        </section>
+        <section class="account-card" aria-labelledby="account-title">
+            <p class="account-kicker">TÀI KHOẢN GIFTER</p>
+            <h2 id="account-title">Đăng nhập</h2>
+            <p class="account-description">Nhập thông tin để tiếp tục.</p>
+            <form asp-area="" asp-controller="Account" asp-action="Login" method="post" class="account-form">
+                <input asp-for="ReturnUrl" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="account-error" role="alert"></div>
+                <div class="account-field">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" type="email" autocomplete="email" placeholder="ban@@example.com" maxlength="100" required />
+                    <span asp-validation-for="Email" class="account-error"></span>
+                </div>
+                <div class="account-field">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password" type="password" autocomplete="current-password" required maxlength="100" />
+                    <span asp-validation-for="Password" class="account-error"></span>
+                </div>
+                <label class="account-check"><input asp-for="RememberMe" /> Ghi nhớ đăng nhập</label>
+                <button type="submit" class="button account-submit">Đăng nhập</button>
+            </form>
+            <p class="account-switch">Chưa có tài khoản? <a asp-action="Register">Đăng ký</a></p>
+        </section>
+    </div>
+</main>
