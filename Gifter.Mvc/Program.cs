@@ -116,6 +116,7 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
     options.IdleTimeout = TimeSpan.FromHours(2);
 });
+builder.Services.AddScoped<IWishlistService, SessionWishlistService>();
 
 // Gemini AI
 builder.Services.AddOptions<GeminiOptions>().BindConfiguration("Gemini");
