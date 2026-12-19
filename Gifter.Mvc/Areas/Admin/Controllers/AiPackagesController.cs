@@ -6,8 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gifter.Mvc.Areas.Admin.Controllers;
 
-[Area("Admin")]
-public class AiPackagesController : Controller
+public class AiPackagesController : AdminBaseController
 {
     private readonly SqliteGifterContext _db;
     public AiPackagesController(SqliteGifterContext db) => _db = db;

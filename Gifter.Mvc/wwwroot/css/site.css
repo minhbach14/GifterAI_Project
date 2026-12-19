@@ -232,6 +232,8 @@ h3 {
     color: var(--purple-dark);
 }
 /* Yêu thích và giỏ hàng trên header */
+/* Nút đăng nhập nằm chung khung với icon yêu thích và giỏ hàng. */
+.auth-actions .auth-actions { margin: 0; padding: 0; border: 0; flex-wrap: nowrap; flex-shrink: 0; }
 .header-count-link { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
 .header-count-link:hover { background: var(--lavender); color: var(--purple); }
 .count-badge {
@@ -324,9 +326,9 @@ h3 {
 .brand .brand-icon .icon { width: 23px; height: 23px; }
 .site-footer .brand .brand-icon { width: 34px; height: 34px; }
 @media (max-width: 1150px) {
-    .header-inner { padding-inline: 3%; gap: 18px; }
-    .main-nav a, .main-nav button { padding-inline: 17px; }
-    .auth-actions { gap: 14px; }
+    .header-inner { padding-inline: 3%; gap: 16px; }
+    .main-nav a, .main-nav button { padding-inline: 12px; white-space: nowrap; }
+    .auth-actions { gap: 12px; }
 }
 
 @media (max-width: 980px) {

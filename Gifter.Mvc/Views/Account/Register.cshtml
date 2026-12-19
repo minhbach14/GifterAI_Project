@@ -1,0 +1,44 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+<main class="account-page" id="main-content">
+    <div class="account-shell">
+        <section class="account-intro">
+            <p class="account-kicker">GIFTS WITH A LITTLE THOUGHT</p>
+            <h1>Bắt đầu bằng<br />một chút quan tâm<span>.</span></h1>
+            <p>Tạo tài khoản Gifter để bắt đầu hành trình khám phá những món quà có ý nghĩa.</p>
+        </section>
+        <section class="account-card" aria-labelledby="account-title">
+            <p class="account-kicker">TÀI KHOẢN GIFTER</p>
+            <h2 id="account-title">Tạo tài khoản</h2>
+            <p class="account-description">Chỉ cần một vài thông tin cơ bản.</p>
+            <form asp-area="" asp-controller="Account" asp-action="Register" method="post" class="account-form">
+                <div asp-validation-summary="ModelOnly" class="account-error" role="alert"></div>
+                <div class="account-field">
+                    <label asp-for="FullName"></label>
+                    <input asp-for="FullName" autocomplete="name" placeholder="Tên của bạn" required maxlength="100" />
+                    <span asp-validation-for="FullName" class="account-error"></span>
+                </div>
+                <div class="account-field">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" type="email" autocomplete="email" placeholder="ban@@example.com" maxlength="100" required />
+                    <span asp-validation-for="Email" class="account-error"></span>
+                </div>
+                <div class="account-field">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password" type="password" autocomplete="new-password" required minlength="12" maxlength="100" />
+                    <small class="account-hint">Từ 12 đến 100 ký tự.</small>
+                    <span asp-validation-for="Password" class="account-error"></span>
+                </div>
+                <div class="account-field">
+                    <label asp-for="ConfirmPassword"></label>
+                    <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" required maxlength="100" />
+                    <span asp-validation-for="ConfirmPassword" class="account-error"></span>
+                </div>
+                <button type="submit" class="button account-submit">Tạo tài khoản</button>
+            </form>
+            <p class="account-switch">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></p>
+        </section>
+    </div>
+</main>

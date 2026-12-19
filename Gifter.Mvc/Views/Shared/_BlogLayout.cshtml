@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght%40300;400;500;600&amp;family=Plus+Jakarta+Sans:wght%40400;600;700;800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/gifter-blog.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/gifter-account.css" asp-append-version="true" />
 </head>
 <body class="gb-page">
     <a class="gb-skip" href="#main-content">Chuyển đến nội dung</a>
@@ -32,7 +33,7 @@
                 <a asp-area="" asp-controller="Blog" asp-action="Index" aria-current="page">Blog</a>
                 <a asp-area="" asp-controller="Pricing" asp-action="Index">Gói AI</a>
             </nav>
-            <a class="gb-button" asp-area="" asp-controller="Home" asp-action="Index">Thử Gifter AI <span aria-hidden="true">↗</span></a>
+            <partial name="_LoginPartial" />
         </div>
     </header>
     <main id="main-content">@RenderBody()</main>

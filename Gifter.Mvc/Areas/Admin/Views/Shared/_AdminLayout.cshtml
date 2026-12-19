@@ -48,8 +48,8 @@
             <div class="sidebar-footer">
                 <div class="admin-avatar">A</div>
                 <div>
-                    <div class="admin-user-name">Administrator</div>
-                    <div class="admin-user-role">Development</div>
+                    <div class="admin-user-name">@User.Identity?.Name</div>
+                    <div class="admin-user-role">Admin</div>
                 </div>
             </div>
 
@@ -64,8 +64,13 @@
                 <div class="admin-breadcrumb">Quản trị<span>/</span>@ViewData["Title"]</div>
 
                 <div class="header-profile">
-                    <div class="admin-avatar">A</div>
+                    <div class="admin-avatar">
+                        <img src="~/wwwroot/assets/images/admin-avatar.jpg" alt="">
+                    </div>
                     <span>Admin</span>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Đăng xuất</button>
+                    </form>
                 </div>
 
             </header>

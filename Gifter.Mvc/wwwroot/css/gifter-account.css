@@ -1,0 +1,80 @@
+/* Account pages use the existing Gifter layout and design tokens. */
+.account-page {
+    min-height: calc(100svh - 90px);
+    padding: 138px 24px 60px;
+    background: var(--cream, #FAFAFD);
+    display: grid;
+    place-items: center;
+}
+.account-shell {
+    width: min(100%, 1040px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 24px;
+}
+.account-intro, .account-card { border-radius: 24px; padding: clamp(24px, 4vw, 48px); }
+.account-intro {
+    display: flex; flex-direction: column; justify-content: center; gap: 18px;
+    background: var(--lavender, #F0EBFF);
+    border: 1px solid var(--lavender-line, #DAD0FF);
+}
+.account-intro h1 { font-size: clamp(36px, 4.2vw, 54px); overflow-wrap: anywhere; }
+.account-intro h1 span, .account-single h1 span { color: var(--purple, #6042E8); }
+.account-intro > p:last-child { color: var(--muted, #5F5C6B); font-size: 15px; max-width: 34ch; }
+.account-card { background: var(--paper, #fff); border: 1px solid var(--line, #E7E5EE); box-shadow: var(--shadow); }
+.account-kicker { font-size: 10px; letter-spacing: 1.5px; font-weight: 700; color: var(--purple-dark, #4A2BC4); }
+.account-card h2 { margin: 9px 0; font-size: 30px; }
+.account-description { color: var(--muted, #5F5C6B); margin: 8px 0 22px; }
+.account-form { display: grid; gap: 16px; }
+.account-field { display: grid; gap: 6px; }
+.account-field label { font-weight: 600; font-size: 13px; }
+.account-field input {
+    width: 100%; min-height: 46px; padding: 10px 13px;
+    border: 1px solid var(--line, #E7E5EE); border-radius: 11px;
+    background: var(--paper, #fff); color: var(--ink, #141419); font: inherit;
+}
+.account-field input:focus { border-color: var(--purple, #6042E8); }
+.account-field input.input-validation-error { border-color: var(--error, #A13737); }
+.account-hint { color: var(--muted, #5F5C6B); font-size: 12px; }
+.account-error { color: var(--error, #A13737); font-size: 12px; }
+.account-error ul { margin: 0; padding-left: 18px; }
+.account-page .field-validation-valid, .account-page .validation-summary-valid { display: none; }
+.account-success { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: var(--lavender); color: var(--purple-dark); }
+.account-check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.account-check input { accent-color: var(--purple, #6042E8); }
+.account-submit { width: 100%; min-height: 48px; font-size: 14px; }
+.account-switch { margin-top: 22px; text-align: center; color: var(--muted, #5F5C6B); font-size: 13px; }
+.account-switch a { font-weight: 700; color: var(--purple-dark, #4A2BC4); }
+.account-switch a:hover { text-decoration: underline; }
+.account-single { width: min(100%, 560px); }
+.account-single h1 { margin: 12px 0; font-size: clamp(26px, 4vw, 36px); overflow-wrap: anywhere; }
+.account-details { margin: 24px 0; }
+.account-details dt { color: var(--muted); font-size: 12px; }
+.account-details dd { margin: 4px 0 14px; font-weight: 600; overflow-wrap: anywhere; }
+/* Shared navigation, including the independent Blog and Pricing layouts. */
+.account-nav { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
+.account-nav form { margin: 0; }
+.account-nav .account-nav-link, .account-nav .account-nav-primary {
+    font-family: inherit; font-size: 12px; font-weight: 600; white-space: nowrap;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+}
+.account-nav .account-nav-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.account-nav .account-nav-primary { min-height: 38px; padding: 9px 14px; border: 0; border-radius: 11px; background: var(--purple, #6042E8); color: #fff; cursor: pointer; }
+.account-nav .account-nav-primary:hover { background: var(--purple-dark, #4A2BC4); }
+.account-nav .account-nav-name { display: block; max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+.gb-header .account-nav .account-nav-primary, .gp-header .account-nav .account-nav-primary { background: #fff; color: #171329; }
+.gb-header .account-nav .account-nav-primary:hover, .gp-header .account-nav .account-nav-primary:hover { background: #e9e1ff; }
+@media (max-width: 820px) {
+    .account-shell { grid-template-columns: minmax(0, 1fr); max-width: 540px; }
+    .account-intro { gap: 10px; }
+    .account-intro h1 { font-size: 32px; }
+    .account-nav { justify-content: center; }
+    .gb-nav, .gp-nav { flex-wrap: wrap; }
+}
+@media (max-width: 560px) {
+    .account-page { padding: 112px 16px 36px; }
+    .account-shell { gap: 16px; }
+    .account-intro, .account-card { border-radius: 18px; }
+    .account-field input { font-size: 16px; }
+}
