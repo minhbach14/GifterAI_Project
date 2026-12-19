@@ -28,6 +28,8 @@
                 <a href="/Pricing">Gói AI</a>
             </nav>
             <div class="auth-actions">
+                <a class="header-count-link" asp-controller="Wishlist" asp-action="Index" aria-label="Quà tặng yêu thích" title="Quà tặng yêu thích"><span data-icon="heart"></span>@await Component.InvokeAsync("WishlistBadge")</a>
+                <a class="header-count-link" asp-controller="Cart" asp-action="Index" aria-label="Giỏ hàng gói AI" title="Giỏ hàng gói AI"><span data-icon="cart"></span>@await Component.InvokeAsync("CartBadge")</a>
                 @* Popup đăng nhập demo chỉ có ở trang chủ. *@
                 @if (isHome)
                 {

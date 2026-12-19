@@ -231,6 +231,23 @@ h3 {
 .login-link:hover {
     color: var(--purple-dark);
 }
+/* Yêu thích và giỏ hàng trên header */
+.header-count-link { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.header-count-link:hover { background: var(--lavender); color: var(--purple); }
+.count-badge {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--purple);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
 /* Menu toggle */
 .menu-toggle {
     display: none; 
