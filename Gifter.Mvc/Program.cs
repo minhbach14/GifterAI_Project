@@ -117,6 +117,7 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromHours(2);
 });
 builder.Services.AddScoped<IWishlistService, SessionWishlistService>();
+builder.Services.AddScoped<ICartService, SessionCartService>();
 
 // Gemini AI
 builder.Services.AddOptions<GeminiOptions>().BindConfiguration("Gemini");
