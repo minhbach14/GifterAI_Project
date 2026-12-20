@@ -3,7 +3,7 @@ namespace Gifter.Mvc.Models;
 public sealed record GuideInput(string? Recipient, string? Age, string? Occasion, string? Budget, string? Details);
 public sealed record UserInput(string? Mode, string? Prompt, GuideInput? Guide);
 public sealed record FindRequest(string? RequestId, string? ConversationId, string? PreviousMessageId, UserInput? UserInput);
-public sealed record RefineRequest(string? ConversationId, string? MessageId, Dictionary<string, string>? Filters);
+public sealed record RefineRequest(string? ConversationId, string? MessageId, Dictionary<string, string>? Filters, string? RequestId = null);
 public sealed record FeedbackRequest(string? ConversationId, string? MessageId, string? Rating);
 
 public sealed record Budget(int Min, int? Max)

@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Gifter.Mvc.Data;
+using Gifter.Mvc.Helpers;
 using Gifter.Mvc.Services;
 using Gifter.Mvc.Services.ProductSearch;
 using Microsoft.AspNetCore.DataProtection;
@@ -80,6 +81,19 @@ builder.Services.AddAuthorization();
 
 // Các service dùng chung
 builder.Services.AddScoped<GiftStore>();
+builder.Services.AddScoped<ChatHistoryService>();
+builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<AiUsageService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = "Gifter.Cart";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+});
+builder.Services.AddScoped<AiCartService>();
 builder.Services.AddSingleton<BrowserIdentity>();
 builder.Services.AddSingleton<SiteAssets>();
 builder.Services.AddMemoryCache();
@@ -144,7 +158,9 @@ builder.Services.AddRateLimiter(options =>
             .GetRequiredService<BrowserIdentity>().Read(context);
 
         return RateLimitPartition.GetFixedWindowLimiter(
-            identity ?? "anonymous", _ => new()
+            CurrentUser.GetId(context.User) is int uid
+                ? CurrentUser.OwnerKey(uid)
+                : identity ?? context.Connection.RemoteIpAddress?.ToString() ?? "anonymous", _ => new()
             {
                 PermitLimit = 8,
                 Window = TimeSpan.FromMinutes(1),
@@ -184,15 +200,10 @@ app.UseExceptionHandler(error => error.Run(async context =>
         statusCode: StatusCodes.Status500InternalServerError).ExecuteAsync(context);
 }));
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHsts();
-    app.UseHttpsRedirection();
-}
-
 app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
+app.UseSession();
 
 app.UseRateLimiter();
 app.UseAuthorization();

@@ -78,3 +78,117 @@
     .account-intro, .account-card { border-radius: 18px; }
     .account-field input { font-size: 16px; }
 }
+
+/* Các trang tài khoản và đơn hàng mới dùng token màu hiện có. */
+.gifter-wide-card { width: min(100%, 1100px); overflow-wrap: anywhere; }
+.gifter-account-links, .gifter-inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.gifter-inline-form input { max-width: 75px; padding: 8px; }
+.gifter-table-wrap { overflow-x: auto; margin: 18px 0; }
+.gifter-table { width: 100%; border-collapse: collapse; text-align: left; }
+.gifter-table th, .gifter-table td { padding: 12px; border-bottom: 1px solid var(--line, #e7e5ee); }
+.gifter-table th { color: var(--muted, #5f5c6b); font-size: 13px; }
+.gifter-history { width: min(100% - 32px, 1120px); margin: 100px auto 20px;
+    padding: 18px; border: 1px solid var(--line, #e7e5ee); border-radius: 18px;
+    background: var(--paper, white); }
+.gifter-history-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.gifter-history-heading h2 { margin: 0; font-size: 17px; }
+#history-list { display: grid; gap: 6px; margin-top: 10px; max-height: 260px; overflow-y: auto; }
+.gifter-history-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid var(--line, #e7e5ee); }
+.gifter-history-row button:first-child { flex: 1; text-align: left; overflow-wrap: anywhere; min-width: 0; }
+.gifter-history-row button:not(:first-child) { padding: 5px 8px; border: 1px solid var(--line, #e7e5ee); border-radius: 8px; background: transparent; cursor: pointer; }
+
+/* Profile dashboard: giữ nhận diện tím/lavender của Gifter. */
+.profile-page {
+    min-height: 75vh;
+    padding: 122px 24px 64px;
+    background: var(--cream, #fafafa);
+}
+.profile-wrap { width: min(100%, 1120px); margin: 0 auto; }
+.profile-hero {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 24px; padding: clamp(24px, 4vw, 44px); margin-bottom: 22px;
+    background: linear-gradient(115deg, #eee7ff, #faf8ff 62%, #fff);
+    border: 1px solid #e3dafc; border-radius: 26px;
+}
+.profile-identity { display: flex; align-items: center; gap: 24px; min-width: 0; }
+.profile-identity-copy { min-width: 0; overflow-wrap: anywhere; }
+.profile-role { color: var(--purple-dark, #4a2bc4); font-size: 12px; font-weight: 700; }
+.profile-identity h1 { margin: 5px 0; font-size: clamp(25px, 4vw, 38px); line-height: 1.2; }
+.profile-handle, .profile-muted { color: var(--muted, #656175); font-size: 13px; }
+.profile-bio { margin-top: 12px; line-height: 1.6; }
+.profile-avatar {
+    width: 96px; height: 96px; flex-shrink: 0; border-radius: 30%;
+    display: grid; place-items: center; position: relative; overflow: hidden;
+    color: white; font-size: 32px; font-weight: 700; letter-spacing: -1px;
+}
+.profile-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.avatar-theme-violet { background: #7957d5; }
+.avatar-theme-rose { background: #bd597d; }
+.avatar-theme-sage { background: #397c6b; }
+.profile-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.profile-stat, .profile-card { background: white; padding: 22px; border: 1px solid var(--line, #e7e5ee); border-radius: 18px; }
+.profile-stat { display: grid; align-content: start; gap: 7px; }
+.profile-stat > span { color: var(--muted, #656175); font-size: 13px; }
+.profile-stat > strong { font-size: 30px; font-variant-numeric: tabular-nums; color: var(--ink, #171329); }
+.profile-stat a, .profile-links a { color: var(--purple-dark, #4a2bc4); font-size: 13px; font-weight: 600; }
+.profile-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 20px; }
+.profile-card h2 { margin-bottom: 8px; font-size: 20px; }
+.profile-links { display: grid; gap: 12px; }
+.profile-activity { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-top: 20px; text-align: center; }
+.profile-day { display: grid; gap: 6px; align-items: center; justify-items: stretch; font-size: 11px; color: var(--muted, #656175); }
+.profile-day-track { height: 122px; display: flex; align-items: flex-end; border-radius: 8px; background: #f2eefb; overflow: hidden; }
+.profile-day-bar { width: 100%; border-radius: 8px 8px 0 0; background: var(--purple, #6042e8); }
+.profile-editor {
+    position: fixed; top: 0; bottom: 0; right: 0; left: auto; margin: 0;
+    width: min(480px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
+    padding: 0; border: 0; background: white; color: var(--ink, #171329);
+    box-shadow: -12px 0 50px #1c124b29; overflow-y: auto;
+}
+.profile-editor::backdrop { background: #17132966; }
+.profile-editor[open] { animation: profile-enter 180ms ease-out; }
+@keyframes profile-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.profile-edit-form { display: grid; gap: 18px; padding: 24px; }
+.profile-editor-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-editor-header h2 { font-size: 21px; }
+.profile-edit-avatar { display: flex; align-items: center; gap: 16px; }
+.profile-edit-avatar .profile-avatar { width: 72px; height: 72px; font-size: 24px; }
+.profile-photo-controls { display: grid; gap: 7px; min-width: 0; width: 100%; }
+.profile-photo-controls input[type=file] { width: 100%; font: inherit; font-size: 12px; }
+.profile-theme-field, .profile-visibility { border: 1px solid var(--line, #e7e5ee); border-radius: 14px; padding: 14px; min-width: 0; }
+.profile-theme-field legend, .profile-visibility legend { font-weight: 700; padding: 0 4px; }
+.profile-themes { display: flex; gap: 16px; flex-wrap: wrap; }
+.profile-theme-option { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+.profile-theme-option input { accent-color: var(--purple, #6042e8); }
+.profile-theme-swatch { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 30%; color: white; }
+.profile-editor textarea { width: 100%; padding: 10px 13px; border: 1px solid var(--line, #e7e5ee); border-radius: 11px; font: inherit; resize: vertical; }
+.profile-editor input[readonly] { background: #f7f6fa; }
+.profile-visibility > label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 13px; border-bottom: 1px solid var(--line, #e7e5ee); }
+.profile-visibility > label:last-child { border-bottom: 0; }
+.profile-switch { width: 38px; height: 20px; accent-color: var(--purple, #6042e8); cursor: pointer; flex: 0 0 auto; }
+.profile-page .field-validation-valid, .profile-page .validation-summary-valid, .profile-page [hidden] { display: none !important; }
+#chat-history { scroll-margin-top: 100px; }
+.gifter-history + .finder { padding-top: 40px; }
+@media (max-width: 650px) {
+    .profile-page { padding: 106px 16px 40px; }
+    .profile-hero { align-items: flex-start; flex-direction: column; }
+    .profile-identity { gap: 15px; }
+    .profile-avatar { width: 70px; height: 70px; font-size: 26px; }
+    .profile-content { grid-template-columns: 1fr; }
+    .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .profile-stat, .profile-card { padding: 16px; }
+    .profile-stat > strong { font-size: 24px; }
+    .profile-activity { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .profile-editor[open] { animation: none; } }
+/* Công tắc có trạng thái checked rõ ràng, vẫn dùng checkbox gốc. */
+.profile-switch {
+    appearance: none; position: relative; border: 1px solid #b8b4bf;
+    border-radius: 999px; background: #d8d5dd; margin: 0;
+}
+.profile-switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    height: 14px; width: 14px; border-radius: 50%; background: white;
+    transition: transform .15s ease;
+}
+.profile-switch:checked { background: var(--purple, #6042e8); border-color: var(--purple, #6042e8); }
+.profile-switch:checked::after { transform: translateX(18px); }

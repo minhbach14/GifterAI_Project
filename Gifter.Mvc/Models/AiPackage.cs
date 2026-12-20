@@ -16,6 +16,8 @@ public class AiPackage
 
     public int Credits { get; set; } // Số lượt sử dụng AI được cấp
 
+    public int? DurationDays { get; set; } // null = không hết hạn theo ngày
+
     public bool IsActive { get; set; } = true;
 
     // Ghi log

@@ -31,9 +31,11 @@
     <Folder Include="Areas/Admin/Views/BlogCategories/" />
     <Folder Include="Areas/Admin/Views/BlogPosts/" />
     <Folder Include="Areas/Admin/Views/Home/" />
+    <Folder Include="Areas/Admin/Views/Orders/" />
     <Folder Include="Areas/Admin/Views/Shared/" />
     <Folder Include="Views/Account/" />
     <Folder Include="Views/Blog/" />
+    <Folder Include="Views/Cart/" />
     <Folder Include="Views/Pricing/" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,27 @@
+@model AiUsageViewModel
+@{
+    ViewData["Title"] = "Lượt sử dụng AI";
+    var now = DateTime.UtcNow;
+    var active = Model.Entitlements.Where(e => e.ActivatedAt <= now && (e.ExpiresAt == null || e.ExpiresAt > now));
+}
+<main class="account-page" id="main-content">
+    <section class="account-card gifter-wide-card">
+        <h1>Lượt sử dụng AI</h1>
+        <p><strong>@active.Sum(e => (long)e.RemainingCredits)</strong> lượt khả dụng</p>
+        <p>Số đã dùng hoặc đang giữ = tổng cấp trừ số còn lại. Khi quota tắt, lượt trải nghiệm không được ghi vào nhật ký.</p>
+        <div class="gifter-table-wrap"><table class="gifter-table">
+            <thead><tr><th>Gói lúc mua</th><th>Được cấp</th><th>Còn lại</th><th>Hết hạn (UTC)</th></tr></thead>
+            <tbody>@foreach (var e in Model.Entitlements) {
+                <tr><td>@e.OrderItem.PackageName</td><td>@e.TotalCredits</td><td>@e.RemainingCredits</td><td>@(e.ExpiresAt?.ToString("dd/MM/yyyy HH:mm") ?? "Không có thời hạn")</td></tr>
+            }</tbody>
+        </table></div>
+        <h2>Nhật ký AI gần nhất</h2>
+        <div class="gifter-table-wrap"><table class="gifter-table">
+            <thead><tr><th>Thời gian (UTC)</th><th>Trạng thái</th><th>Số lần thử</th><th>Lượt đã tiêu hao</th></tr></thead>
+            <tbody>@foreach (var log in Model.Logs) {
+                <tr><td>@log.UpdatedAt.ToString("dd/MM/yyyy HH:mm")</td><td>@log.Status</td><td>@log.AttemptCount</td><td>@(log.Status == AiUsageStatus.Succeeded ? 1 : 0)</td></tr>
+            }</tbody>
+        </table></div>
+        <a class="button button-primary" asp-controller="Pricing" asp-action="Index">Xem thêm gói AI</a>
+    </section>
+</main>

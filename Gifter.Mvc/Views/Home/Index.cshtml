@@ -9,7 +9,23 @@
     data-request-timeout-ms="@Model.RequestTimeoutMs"
     data-find-url="@Url.Action("Find", "Gifts")"
     data-refine-url="@Url.Action("Refine", "Gifts")"
-    data-feedback-url="@Url.Action("Feedback", "Gifts")">
+    data-feedback-url="@Url.Action("Feedback", "Gifts")"
+    data-history-url="@Url.Action("List", "ChatHistory")"
+    data-history-enabled="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <aside id="chat-history" class="gifter-history" aria-label="Lịch sử hội thoại">
+            <div class="gifter-history-heading">
+                <h2>Lịch sử hội thoại</h2>
+                @if (User.IsInRole(Roles.Customer))
+                {
+                    <a asp-controller="Orders" asp-action="Usage" id="ai-balance">Xem lượt AI</a>
+                }
+            </div>
+            <p id="history-error" class="inline-error" hidden></p>
+            <div id="history-list"></div>
+        </aside>
+    }
     <partial name="_GiftFinder" model="Model" />
     <partial name="_GiftResults" />
     <partial name="_HowItWorks" />

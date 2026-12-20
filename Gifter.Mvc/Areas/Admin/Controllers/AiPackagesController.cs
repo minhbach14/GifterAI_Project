@@ -42,7 +42,7 @@ public class AiPackagesController : AdminBaseController
         return View(new AiPackageFormViewModel
         {
             Id = entity.Id, Name = entity.Name, Description = entity.Description,
-            Price = entity.Price, Credits = entity.Credits, IsActive = entity.IsActive
+            Price = entity.Price, Credits = entity.Credits, DurationDays = entity.DurationDays, IsActive = entity.IsActive
         });
     }
 
@@ -79,8 +79,12 @@ public class AiPackagesController : AdminBaseController
             TempData["Error"] = "Hãy ngừng kinh doanh gói trước khi xóa.";
             return RedirectToAction(nameof(Index));
         }
-        // Bài 8: bổ sung kiểm tra OrderItem phục vụ nghiệp vụ mua gói
-        // Không xóa gói từng được mua.
+        // Không xóa gói từng phát sinh đơn.
+        if (await _db.OrderItems.AnyAsync(i => i.AiPackageId == id))
+        {
+            TempData["Error"] = "Gói đã có trong đơn hàng. Chỉ được ngừng kinh doanh.";
+            return RedirectToAction(nameof(Index));
+        }
         _db.AiPackages.Remove(entity);
         try { await _db.SaveChangesAsync(); }
         catch (DbUpdateException)
@@ -108,6 +112,7 @@ public class AiPackagesController : AdminBaseController
         entity.Description = vm.Description?.Trim();
         entity.Price = vm.Price!.Value;
         entity.Credits = vm.Credits!.Value;
+        entity.DurationDays = vm.DurationDays;
         entity.IsActive = vm.IsActive;
     }
 }

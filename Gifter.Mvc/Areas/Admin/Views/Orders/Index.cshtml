@@ -1,0 +1,43 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Đơn hàng AI";
+    int page = ViewBag.Page;
+    OrderStatus? selectedStatus = ViewBag.Status is OrderStatus current ? current : null;
+}
+<h1 class="h3">Quản lý đơn hàng AI</h1>
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col"><input class="form-control" name="q" value="@ViewBag.Query" placeholder="Mã đơn, tên hoặc email" /></div>
+    <div class="col">
+        <select name="status" class="form-select">
+            <option value="">Mọi trạng thái</option>
+            @foreach (var status in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@status" selected="@(selectedStatus == status ? "selected" : null)">@status</option>
+            }
+        </select>
+    </div>
+    <div class="col"><label class="form-label">Từ ngày UTC</label><input type="date" name="from" value="@ViewBag.From" class="form-control" /></div>
+    <div class="col"><label class="form-label">Trước ngày UTC</label><input type="date" name="before" value="@ViewBag.Before" class="form-control" /></div>
+    <div class="col"><label class="form-label">Gói AI</label><select name="packageId" class="form-select">
+        <option value="">Mọi gói</option>
+        @foreach (AiPackage package in ViewBag.Packages)
+        {
+            <option value="@package.Id" selected="@(ViewBag.PackageId == package.Id ? "selected" : null)">@package.Name</option>
+        }
+    </select></div>
+    <div class="col-auto"><button class="btn btn-primary">Lọc</button></div>
+</form>
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày (UTC)</th><th>Tổng</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var order in Model)
+    {
+        <tr><td>@order.Code</td><td>@order.CustomerName<br/>@order.Email</td><td>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td><td>@order.Total.ToString("N0") ₫</td>
+            <td>@order.Status / @order.PaymentStatus</td><td><a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@order.Id">Chi tiết</a></td></tr>
+    }
+    </tbody>
+</table>
+</div>
+@if (page > 1) { <a asp-route-page="@(page - 1)" asp-route-q="@ViewBag.Query" asp-route-status="@ViewBag.Status" asp-route-from="@ViewBag.From" asp-route-before="@ViewBag.Before" asp-route-packageId="@ViewBag.PackageId">Trang trước</a> }
+@if (ViewBag.HasNext == true) { <a asp-route-page="@(page + 1)" asp-route-q="@ViewBag.Query" asp-route-status="@ViewBag.Status" asp-route-from="@ViewBag.From" asp-route-before="@ViewBag.Before" asp-route-packageId="@ViewBag.PackageId">Trang sau</a> }

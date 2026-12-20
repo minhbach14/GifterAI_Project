@@ -1,0 +1,18 @@
+@model Order
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+<main class="account-page" id="main-content">
+    <section class="account-card gifter-wide-card">
+        <h1>Chi tiết đơn hàng</h1>
+        <p>@Model.Code · @Model.Status · @Model.PaymentStatus</p>
+        <div class="gifter-table-wrap"><table class="gifter-table">
+            <thead><tr><th>Gói lúc mua</th><th>Giá lúc mua</th><th>Lượt/gói</th><th>Số lượng</th><th>Tiền</th></tr></thead>
+            <tbody>@foreach (var item in Model.Items) {
+                <tr><td>@item.PackageName</td><td>@item.UnitPrice.ToString("N0") ₫</td><td>@item.CreditsPerPackage · @(item.DurationDays is int days ? $"{days} ngày" : "Không hạn ngày")</td><td>@item.Quantity</td><td>@item.LineTotal.ToString("N0") ₫</td></tr>
+            }</tbody>
+        </table></div>
+        <strong>Tổng: @Model.Total.ToString("N0") ₫</strong>
+        <div><a asp-action="Index">Lịch sử đơn hàng</a> · <a asp-action="Usage">Lượt AI</a></div>
+    </section>
+</main>

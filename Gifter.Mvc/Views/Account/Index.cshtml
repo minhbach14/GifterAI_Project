@@ -1,17 +1,193 @@
-﻿@using System.Security.Claims
+﻿@model ProfileDashboardViewModel
 @{
-    ViewData["Title"] = "Tài khoản";
+    ViewData["Title"] = "Hồ sơ của tôi";
+    var maxUsage = Math.Max(1, Model.ActivityDays.Select(d => d.UsageCount).DefaultIfEmpty().Max());
+    var isCustomer = Model.Role == Roles.Customer;
 }
-<main class="account-page" id="main-content">
-    <section class="account-card account-single">
-        <p class="account-kicker">TÀI KHOẢN GIFTER</p>
-        <h1>Chào @User.Identity?.Name<span>.</span></h1>
-        <dl class="account-details">
-            <dt>Email</dt>
-            <dd>@User.FindFirstValue(ClaimTypes.Email)</dd>
-            <dt>Loại tài khoản</dt>
-            <dd>@(User.IsInRole(Roles.Admin) ? "Quản trị viên" : "Khách hàng")</dd>
-        </dl>
-        <a class="button" asp-area="" asp-controller="Home" asp-action="Index">Về trang chủ</a>
-    </section>
+<main class="profile-page" id="profile-page" data-profile-url="@Url.Action("Index", "Account")" data-open-editor="@(Model.OpenEditor ? "true" : "false")">
+    <div class="profile-wrap">
+        @if (TempData["Success"] is string success)
+        {
+            <p class="account-success" role="status">@success</p>
+        }
+        <section class="profile-hero" aria-labelledby="profile-title">
+            <div class="profile-identity">
+                <div class="profile-avatar avatar-theme-@Model.AvatarTheme">
+                    @if (Model.HasAvatar)
+                    {
+                        <img src="@Url.Action("Avatar", "Account")" alt="Ảnh đại diện" />
+                    }
+                    else
+                    {
+                        <span>@Model.Initials</span>
+                    }
+                </div>
+                <div class="profile-identity-copy">
+                    <p class="profile-role">@(isCustomer ? "Thành viên Gifter AI" : "Quản trị viên Gifter AI")</p>
+                    <h1 id="profile-title">@Model.FullName</h1>
+                    @if (!string.IsNullOrEmpty(Model.Username))
+                    {
+                        <p class="profile-handle">@($"@{Model.Username}")</p>
+                    }
+                    <p class="profile-bio">@(Model.Bio ?? "Chưa có giới thiệu.")</p>
+                </div>
+            </div>
+            <a class="button" asp-action="EditProfile" id="open-profile-editor">Chỉnh sửa hồ sơ</a>
+        </section>
+
+        @if (Model.ChatCount.HasValue || Model.OrderCount.HasValue || Model.TotalUsedCredits.HasValue || Model.RemainingCredits.HasValue)
+        {
+            <section aria-label="Thống kê tài khoản" class="profile-stats">
+                @if (Model.ChatCount.HasValue)
+                {
+                    <article class="profile-stat"><span>Cuộc hội thoại</span><strong>@Model.ChatCount</strong>
+                        <a asp-controller="Home" asp-action="Index" asp-fragment="chat-history">Xem lịch sử</a></article>
+                }
+                @if (Model.TotalUsedCredits.HasValue)
+                {
+                    <article class="profile-stat"><span>Lượt AI đã tính phí</span><strong>@Model.TotalUsedCredits</strong></article>
+                }
+                @if (Model.RemainingCredits.HasValue)
+                {
+                    <article class="profile-stat"><span>Lượt AI còn lại</span><strong>@Model.RemainingCredits</strong>
+                        @if (isCustomer) { <a asp-controller="Orders" asp-action="Usage">Chi tiết lượt</a> }
+                    </article>
+                }
+                @if (Model.OrderCount.HasValue)
+                {
+                    <article class="profile-stat"><span>Đơn hàng</span><strong>@Model.OrderCount</strong>
+                        <a asp-controller="Orders" asp-action="Index">Xem đơn hàng</a></article>
+                }
+            </section>
+        }
+
+        <div class="profile-content">
+            @if (Model.ShowActivity && Model.ActivityDays.Count > 0)
+            {
+                <section class="profile-card">
+                    <h2>Hoạt động AI</h2>
+                    <p class="profile-muted">Lượt AI đã tính trong 7 ngày gần nhất (giờ Việt Nam).</p>
+                    @if (!Model.QuotaEnforced)
+                    {
+                        <p class="profile-muted">Đang ở chế độ trải nghiệm, hệ thống chưa ghi lượt miễn phí vào quota.</p>
+                    }
+                    <div class="profile-activity" aria-label="Số lượt AI theo ngày">
+                        @foreach (var day in Model.ActivityDays)
+                        {
+                            var height = Math.Max(0, day.UsageCount * 100L / maxUsage);
+                            <div class="profile-day">
+                                <span>@day.UsageCount</span>
+                                <div class="profile-day-track">
+                                    <div class="profile-day-bar" style="height: @(height)%"></div>
+                                </div>
+                                <span>@day.Date.ToString("dd/MM")</span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            <section class="profile-card">
+                <h2>Thông tin tài khoản</h2>
+                <dl class="account-details">
+                    <dt>Email</dt><dd>@Model.Email</dd>
+                    <dt>Số điện thoại</dt><dd>@(Model.Phone ?? "Chưa cập nhật")</dd>
+                    <dt>Ngày tham gia</dt><dd>@Model.CreatedAt.ToString("dd/MM/yyyy")</dd>
+                </dl>
+                <nav class="profile-links" aria-label="Quản lý tài khoản">
+                    <a asp-controller="Home" asp-action="Index" asp-fragment="chat-history">Lịch sử hội thoại</a>
+                    @if (isCustomer)
+                    {
+                        <a asp-controller="Orders" asp-action="Index">Lịch sử đơn hàng</a>
+                        <a asp-controller="Orders" asp-action="Track">Tra cứu đơn</a>
+                        <a asp-controller="Orders" asp-action="Usage">Quản lý lượt AI</a>
+                        <a asp-controller="Pricing" asp-action="Index">Xem gói AI</a>
+                    }
+                    else
+                    {
+                        <a asp-area="Admin" asp-controller="Home" asp-action="Index">Trang quản trị</a>
+                    }
+                </nav>
+            </section>
+        </div>
+    </div>
+
+    <dialog class="profile-editor" id="profile-editor" aria-labelledby="editor-title">
+        <form id="profile-edit-form" asp-area="" asp-controller="Account" asp-action="EditProfile"
+            method="post" enctype="multipart/form-data" class="profile-edit-form">
+            <header class="profile-editor-header">
+                <h2 id="editor-title">Chỉnh sửa hồ sơ</h2>
+                <button type="button" id="cancel-profile-editor" class="button button-outline">Hủy</button>
+            </header>
+            <div asp-validation-summary="ModelOnly" class="account-error"></div>
+            <div class="profile-edit-avatar">
+                <div id="avatar-preview" class="profile-avatar avatar-theme-@Model.AvatarTheme">
+                    <img id="avatar-preview-image" src="@(Model.HasAvatar ? Url.Action("Avatar", "Account") : null)" alt="Xem trước ảnh đại diện" hidden="@(!Model.HasAvatar)" />
+                    <span id="avatar-preview-initials" hidden="@Model.HasAvatar">@Model.Initials</span>
+                </div>
+                <div class="profile-photo-controls">
+                    <label asp-for="Edit.Avatar">Tải ảnh đại diện</label>
+                    <input asp-for="Edit.Avatar" id="profile-photo" accept="image/png,image/jpeg" type="file" />
+                    <span asp-validation-for="Edit.Avatar" class="account-error"></span>
+                    <span id="profile-photo-error" class="account-error" role="status"></span>
+                    <small>JPEG/PNG, tối đa 1 MB.</small>
+                    <label class="account-check">
+                        <input asp-for="Edit.RemoveAvatar" id="remove-profile-avatar" /> Xóa ảnh hiện tại
+                    </label>
+                </div>
+            </div>
+            <fieldset class="profile-theme-field">
+                <legend>Màu avatar mặc định</legend>
+                <div class="profile-themes">
+                    @foreach (var theme in new[] { "violet", "rose", "sage" })
+                    {
+                        var radioId = $"profile-theme-{theme}";
+                        <label for="@radioId" class="profile-theme-option">
+                            <input asp-for="Edit.AvatarTheme" type="radio" id="@radioId" value="@theme" />
+                            <span class="profile-theme-swatch avatar-theme-@theme">@Model.Initials</span>
+                            @(theme == "violet" ? "Tím" : theme == "rose" ? "Hồng" : "Xanh")
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="Edit.AvatarTheme" class="account-error"></span>
+            </fieldset>
+            <div class="account-field">
+                <label asp-for="Edit.FullName"></label>
+                <input asp-for="Edit.FullName" autocomplete="name" id="profile-full-name" />
+                <span asp-validation-for="Edit.FullName" class="account-error"></span>
+            </div>
+            <div class="account-field">
+                <label asp-for="Edit.Username"></label>
+                <input asp-for="Edit.Username" autocomplete="username" placeholder="ten_nguoi_dung" />
+                <span asp-validation-for="Edit.Username" class="account-error"></span>
+            </div>
+            <div class="account-field">
+                <label asp-for="Edit.Bio"></label>
+                <textarea asp-for="Edit.Bio" maxlength="250" id="profile-bio" rows="3"></textarea>
+                <span id="bio-counter" class="profile-muted"></span>
+                <span asp-validation-for="Edit.Bio" class="account-error"></span>
+            </div>
+            <div class="account-field">
+                <label asp-for="Edit.Phone"></label>
+                <input asp-for="Edit.Phone" type="tel" autocomplete="tel" />
+                <span asp-validation-for="Edit.Phone" class="account-error"></span>
+            </div>
+            <div class="account-field">
+                <label for="profile-email">Email đăng nhập</label>
+                <input id="profile-email" value="@Model.Email" readonly />
+            </div>
+            <fieldset class="profile-visibility">
+                <legend>Hiển thị trên hồ sơ cá nhân</legend>
+                <p class="profile-muted">Chỉ thay đổi phần hiển thị, không xóa dữ liệu hay chia sẻ ra bên ngoài.</p>
+                <label>Thống kê AI <input asp-for="Edit.ShowAiUsage" type="checkbox" role="switch" class="profile-switch" /></label>
+                <label>Số cuộc hội thoại <input asp-for="Edit.ShowChatHistory" type="checkbox" role="switch" class="profile-switch" /></label>
+                <label>Số đơn hàng <input asp-for="Edit.ShowOrders" type="checkbox" role="switch" class="profile-switch" /></label>
+                <label>Biểu đồ hoạt động <input asp-for="Edit.ShowActivity" type="checkbox" role="switch" class="profile-switch" /></label>
+            </fieldset>
+            <button class="button account-submit" type="submit">Lưu thay đổi</button>
+        </form>
+    </dialog>
+    <noscript><p class="profile-wrap">Bật JavaScript để mở bảng chỉnh sửa hồ sơ.</p></noscript>
 </main>
+@section Scripts {
+    <script src="~/js/profile.js" asp-append-version="true" defer></script>
+}

@@ -1,4 +1,4 @@
-﻿@model AiPackageFormViewModel
+@model AiPackageFormViewModel
 
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -26,6 +26,11 @@
     <label asp-for="Credits" class="form-label"></label>
     <input asp-for="Credits" type="number" min="1" step="1" class="form-control" />
     <span asp-validation-for="Credits" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DurationDays" class="form-label"></label>
+    <input asp-for="DurationDays" type="number" min="1" max="3650" class="form-control" />
+    <span asp-validation-for="DurationDays" class="text-danger"></span>
 </div>
 
 <div class="form-check mb-3">

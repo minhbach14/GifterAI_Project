@@ -3,6 +3,8 @@ namespace Gifter.Mvc.Models;
 public sealed class GiftReply
 {
     public string Id { get; set; } = "";
+    public int? UserId { get; set; }
+    public AppUser? User { get; set; }
     public string OwnerId { get; set; } = "";
     public string ConversationId { get; set; } = "";
     public string RequestId { get; set; } = "";

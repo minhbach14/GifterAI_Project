@@ -1,0 +1,32 @@
+@using Microsoft.Extensions.Configuration
+@model Order
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+}
+<h1 class="h3">@Model.Code</h1>
+<p>@Model.CustomerName · @Model.Email</p>
+<p>@Model.Status / @Model.PaymentStatus</p>
+<table class="table table-responsive">
+    <thead><tr><th>Gói</th><th>Giá</th><th>Lượt/gói</th><th>SL</th><th>Thành tiền</th></tr></thead>
+    <tbody>@foreach (var item in Model.Items) {
+        <tr><td>@item.PackageName</td><td>@item.UnitPrice.ToString("N0") ₫</td><td>@item.CreditsPerPackage · @(item.DurationDays is int days ? $"{days} ngày" : "Không hạn ngày")</td><td>@item.Quantity</td><td>@item.LineTotal.ToString("N0") ₫</td></tr>
+    }</tbody>
+</table>
+<p><strong>Tổng: @Model.Total.ToString("N0") ₫</strong></p>
+@if (Model.Status == OrderStatus.Pending && Model.PaymentStatus == PaymentStatus.Unpaid)
+{
+    if (Env.EnvironmentName == "Development" && Config.GetValue<bool>("Orders:AllowDemoConfirmation"))
+    {
+        <form asp-action="ConfirmDemoPayment" method="post" class="d-inline">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-success">Xác nhận thanh toán (demo)</button>
+        </form>
+    }
+    <form asp-action="Cancel" method="post" class="d-inline">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-outline-danger">Hủy đơn chưa thanh toán</button>
+    </form>
+}
+<a asp-action="Index" class="btn btn-link">Danh sách đơn</a>

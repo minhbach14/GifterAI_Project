@@ -9,7 +9,9 @@ namespace Gifter.Mvc.Services;
 public sealed class GiftStore(GifterContext db)
 {
     private IQueryable<GiftReply> RepliesFor(string owner, string conversation) =>
-        db.GiftReplies.Where(row => row.OwnerId == owner && row.ConversationId == conversation);
+        db.GiftReplies.Where(row => row.OwnerId == owner && row.ConversationId == conversation
+            && (row.UserId == null || !db.ChatConversations.Any(c =>
+                c.UserId == row.UserId && c.Id == row.ConversationId && c.IsDeleted)));
 
     public async Task<SavedReply?> FindByRequestAsync(string owner, string conversation, string id, CancellationToken ct)
     {
@@ -25,9 +27,9 @@ public sealed class GiftStore(GifterContext db)
         return row is null ? null : ReadReply(row);
     }
 
-    public async Task<SavedReply> SaveAsync(string owner, string requestId, SavedReply reply, CancellationToken ct)
+    public async Task<SavedReply> SaveAsync(string owner, string requestId, SavedReply reply, CancellationToken ct, int? userId = null)
     {
-        var entry = db.GiftReplies.Add(CreateEntity(owner, requestId, reply, DateTime.UtcNow));
+        var entry = db.GiftReplies.Add(CreateEntity(owner, requestId, reply, DateTime.UtcNow, userId));
         try
         {
             await db.SaveChangesAsync(ct);
@@ -57,7 +59,9 @@ public sealed class GiftStore(GifterContext db)
     public async Task<List<RatedReply>> RecentFeedbackAsync(CancellationToken ct)
     {
         var rows = await db.GiftReplies.AsNoTracking()
-            .Where(row => row.Rating != null && row.Mode == GiftAdvisor.Mode)
+            .Where(row => row.Rating != null && row.Mode == GiftAdvisor.Mode
+                && (row.UserId == null || !db.ChatConversations.Any(c =>
+                    c.UserId == row.UserId && c.Id == row.ConversationId && c.IsDeleted)))
             .OrderByDescending(row => row.RatedAt).ThenBy(row => row.Id)
             .Take(200)
             .Select(row => new { row.DetailsJson, row.Rating })
@@ -71,13 +75,14 @@ public sealed class GiftStore(GifterContext db)
         }).ToList();
     }
 
-    internal static GiftReply CreateEntity(string owner, string requestId, SavedReply reply, DateTime createdAt)
+    internal static GiftReply CreateEntity(string owner, string requestId, SavedReply reply, DateTime createdAt, int? userId = null)
     {
         var result = reply.Result;
         return new GiftReply
         {
             Id = result.Message.Id,
             OwnerId = owner,
+            UserId = userId,
             ConversationId = result.ConversationId,
             RequestId = requestId,
             CreatedAt = createdAt,
@@ -90,7 +95,7 @@ public sealed class GiftStore(GifterContext db)
         };
     }
 
-    private static SavedReply ReadReply(GiftReply row)
+    internal static SavedReply ReadReply(GiftReply row)
     {
         var details = ReadDetails(row.DetailsJson);
         return new SavedReply(row.Prompt, new SearchResult(row.ConversationId, details.Profile,

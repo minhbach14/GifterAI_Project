@@ -1,0 +1,33 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Xác nhận đặt hàng";
+}
+<main class="account-page" id="main-content">
+    <section class="account-card gifter-wide-card">
+        <h1>Xác nhận đơn hàng</h1>
+        <p>Gói AI được kích hoạt sau khi thanh toán được xác nhận.</p>
+        <form method="post" asp-action="Index" class="account-form">
+            <input asp-for="CheckoutToken" type="hidden" />
+            <input asp-for="QuoteFingerprint" type="hidden" />
+            <div asp-validation-summary="All" class="account-error"></div>
+            <div class="account-field"><label asp-for="CustomerName">Họ tên</label><input asp-for="CustomerName" /></div>
+            <div class="account-field"><label asp-for="Email">Email</label><input asp-for="Email" /></div>
+            <div class="gifter-table-wrap"><table class="gifter-table">
+                <thead><tr><th>Gói</th><th>Lượt/gói</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
+                <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr><td>@line.Name</td><td>@line.Credits · @(line.DurationDays is int days ? $"{days} ngày" : "Không hạn ngày")</td><td>@line.Quantity</td><td>@line.Total.ToString("N0") ₫</td></tr>
+                }
+                </tbody>
+            </table></div>
+            <p><strong>Tổng cộng: @Model.Total.ToString("N0") ₫</strong></p>
+            <p>Hình thức: thanh toán mô phỏng trong môi trường phát triển. Không chuyển tiền thật.</p>
+            @if (Model.Lines.Count > 0 && Model.Lines.All(l => l.IsAvailable))
+            {
+                <button class="button button-primary" type="submit">Tạo đơn hàng</button>
+            }
+            <a asp-controller="Cart" asp-action="Index">Quay lại giỏ hàng</a>
+        </form>
+    </section>
+</main>

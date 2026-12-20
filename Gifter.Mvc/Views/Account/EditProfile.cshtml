@@ -1,0 +1,24 @@
+﻿@model ProfileViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa hồ sơ";
+}
+<main class="account-page" id="main-content">
+    <section class="account-card account-single">
+        <h1>Chỉnh sửa hồ sơ<span>.</span></h1>
+        <form asp-action="EditProfile" method="post" class="account-form">
+            <div asp-validation-summary="ModelOnly" class="account-error"></div>
+            <div class="account-field">
+                <label asp-for="FullName"></label>
+                <input asp-for="FullName" autocomplete="name" />
+                <span asp-validation-for="FullName" class="account-error"></span>
+            </div>
+            <div class="account-field">
+                <label asp-for="Phone"></label>
+                <input asp-for="Phone" autocomplete="tel" type="tel" />
+                <span asp-validation-for="Phone" class="account-error"></span>
+            </div>
+            <button type="submit" class="button button-primary account-submit">Lưu thay đổi</button>
+            <a asp-action="Index">Quay lại tài khoản</a>
+        </form>
+    </section>
+</main>

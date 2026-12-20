@@ -1,0 +1,16 @@
+@model Order
+@{
+    ViewData["Title"] = "Đơn hàng đã được tạo";
+}
+<main class="account-page" id="main-content">
+    <section class="account-card account-single">
+        <h1>Đã tạo đơn hàng</h1>
+        <dl class="account-details">
+            <dt>Mã đơn</dt><dd>@Model.Code</dd>
+            <dt>Tổng tiền</dt><dd>@Model.Total.ToString("N0") ₫</dd>
+            <dt>Trạng thái</dt><dd>@(Model.PaymentStatus == PaymentStatus.Paid ? "Đã thanh toán" : "Chưa thanh toán")</dd>
+        </dl>
+        <p>Quyền AI chưa được cấp nếu đơn chưa được xác nhận thanh toán.</p>
+        <a class="button button-primary" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id">Xem chi tiết đơn</a>
+    </section>
+</main>

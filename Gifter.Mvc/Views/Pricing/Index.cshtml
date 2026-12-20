@@ -48,13 +48,28 @@
                             <div class="gp-price"><strong>@price</strong><span>/ gói</span></div>
                             <div class="gp-credit"><span class="gp-credit-number">@item.Credits.ToString("N0", culture)</span> lượt AI</div>
                             @if (unitPrice != null && item.Price > 0) { <p class="gp-unit">Khoảng @unitPrice / lượt</p> } else { <p class="gp-unit">&nbsp;</p> }
-                            <a class="gp-btn gp-plan-cta @(featured || featuredId == null ? "gp-btn-primary" : "gp-btn-outline")" href="#purchase-info" data-plan-id="@item.Id" data-plan-name="@item.Name" data-plan-price="@price" data-plan-credits="@item.Credits.ToString("N0", culture)" aria-label="Chọn gói @item.Name">Chọn gói</a>
+                            <p class="gp-unit">@(item.DurationDays is int days ? $"{days} ngày từ khi kích hoạt" : "Không giới hạn theo ngày")</p>
+                            @if (item.Price > 0 && User.IsInRole(Roles.Customer))
+                            {
+                                <form asp-area="" asp-controller="Cart" asp-action="Add" method="post">
+                                    <input type="hidden" name="packageId" value="@item.Id" />
+                                    <button type="submit" class="gp-btn gp-btn-primary gp-plan-cta">Thêm vào giỏ</button>
+                                </form>
+                            }
+                            else if (User.Identity?.IsAuthenticated != true)
+                            {
+                                <a class="gp-btn gp-btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Index", "Pricing")">Đăng nhập để chọn gói</a>
+                            }
+                            else
+                            {
+                                <span class="gp-btn gp-btn-outline">@(item.Price == 0 ? "Chưa mở cấp lượt miễn phí" : "Chỉ khách hàng được mua")</span>
+                            }
                             <div class="gp-plan-features"><p>Tính năng của Gifter AI</p><ul><li>Gợi ý quà theo người nhận</li><li>Cá nhân hóa theo sở thích và dịp tặng</li><li>Đề xuất theo ngân sách</li><li>Khám phá sản phẩm từ các sàn</li></ul></div>
                         </article>
                     }
                 </div>
             }
-            <p class="gp-stage-note" id="purchase-info"><span aria-hidden="true">ⓘ</span> Phiên bản thử nghiệm: bạn có thể xem và chọn gói; chức năng mua, thanh toán và cấp lượt chưa được mở.</p>
+            <p class="gp-stage-note" id="purchase-info"><span aria-hidden="true">ⓘ</span> Phiên bản phát triển: đặt đơn và cấp lượt bằng thanh toán mô phỏng. Không chuyển tiền thật.</p>
         </div>
     </div>
 </section>
@@ -69,18 +84,11 @@
 <section class="gp-faq gp-wrap" id="faq" aria-labelledby="faq-title">
     <div class="gp-faq-intro"><p class="gp-overline">CẦN BIẾT THÊM?</p><h2 id="faq-title">Câu hỏi thường gặp.</h2><p>Hiểu rõ cách hoạt động trước khi lựa chọn gói AI.</p></div>
     <div class="gp-faq-list">
-        <details><summary>Credits là gì?</summary><p>Credits là đơn vị dự kiến để tính lượt sử dụng tính năng tư vấn của Gifter. Cơ chế trừ và cấp lượt sẽ được hoàn thiện ở phiên bản sau.</p></details>
-        <details><summary>Các gói khác nhau như thế nào?</summary><p>Bạn có thể so sánh tên gói, giá, số lượt AI và mô tả do Gifter công bố. Hiện chưa có cơ chế phân quyền tính năng riêng theo gói.</p></details>
-        <details><summary>Tôi có thể mua gói ngay bây giờ không?</summary><p>Chưa. Bạn có thể xem và chọn gói để tham khảo; giỏ hàng, đặt hàng, thanh toán và cấp lượt đang trong phạm vi phát triển tiếp theo.</p></details>
+        <details><summary>Credits là gì?</summary><p>Credits là số lượt sử dụng tính năng tư vấn của Gifter. Quyền sử dụng được cấp sau khi xác nhận đơn.</p></details>
+        <details><summary>Các gói khác nhau như thế nào?</summary><p>Bạn có thể so sánh tên gói, giá, số lượt AI và mô tả do Gifter công bố. Các gói hiện khác nhau chủ yếu về số lượt.</p></details>
+        <details><summary>Tôi có thể mua gói ngay bây giờ không?</summary><p>Bạn có thể chọn gói trả phí và tạo đơn mô phỏng. Thanh toán thật chưa được tích hợp.</p></details>
         <details><summary>Gifter có trực tiếp bán quà tặng không?</summary><p>Không. Gifter hỗ trợ tìm ý tưởng và khám phá sản phẩm; giao dịch hàng hóa được thực hiện tại nhà bán hàng hoặc sàn cung cấp sản phẩm.</p></details>
     </div>
 </section>
 <section class="gp-wrap gp-bottom-wrap"><div class="gp-bottom"><div><p class="gp-overline">BẮT ĐẦU TỪ MỘT Ý TƯỞNG</p><h2>Bạn đang tìm quà cho ai?</h2><p>Khám phá trợ lý Gifter trước khi quyết định chọn gói.</p></div><a class="gp-btn gp-btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Bắt đầu tìm quà</a></div></section>
-<dialog id="gp-plan-dialog" class="gp-dialog" aria-labelledby="gp-dialog-title" aria-describedby="gp-dialog-note">
-    <form method="dialog" class="gp-dialog-close-form"><button class="gp-close" aria-label="Đóng" type="submit">x</button></form>
-    <p class="gp-overline">GÓI BẠN ĐÃ CHỌN</p><h2 id="gp-dialog-title"></h2>
-    <div class="gp-dialog-summary"><strong id="gp-dialog-price"></strong><span id="gp-dialog-credits"></span></div>
-    <p id="gp-dialog-note">Tính năng đăng ký và thanh toán chưa được mở. Lựa chọn này chỉ để tham khảo, không tạo đơn hàng hoặc trừ tiền.</p>
-    <a class="gp-btn gp-btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Trải nghiệm Gifter AI</a>
-    <form method="dialog"><button class="gp-btn gp-dialog-back" type="submit">Tiếp tục xem gói</button></form>
-</dialog>
+

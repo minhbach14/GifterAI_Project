@@ -1,4 +1,4 @@
-﻿@{
+@{
     var currentController =
         ViewContext.RouteData.Values["controller"]?.ToString();
 }
@@ -32,6 +32,7 @@
             <nav class="admin-nav">
                 <a class="admin-nav-link @(currentController == "Home" ? "active" : "")" asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a>
                 <a class="admin-nav-link @(currentController == "AiPackages" ? "active" : "")" asp-area="Admin" asp-controller="AiPackages" asp-action="Index">Gói dịch vụ AI</a>
+                <a class="admin-nav-link @(currentController == "Orders" ? "active" : "")" asp-area="Admin" asp-controller="Orders" asp-action="Index">Đơn hàng AI</a>
                 <a class="admin-nav-link @(currentController == "BlogCategories" ? "active" : "")" asp-area="Admin" asp-controller="BlogCategories" asp-action="Index">Chủ đề Blog</a>
                 <a class="admin-nav-link @(currentController == "BlogPosts" ? "active" : "")" asp-area="Admin" asp-controller="BlogPosts" asp-action="Index">Bài viết Blog</a>
             </nav>
@@ -65,7 +66,7 @@
 
                 <div class="header-profile">
                     <div class="admin-avatar">
-                        <img src="~/wwwroot/assets/images/admin-avatar.jpg" alt="">
+                        A
                     </div>
                     <span>Admin</span>
                     <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">

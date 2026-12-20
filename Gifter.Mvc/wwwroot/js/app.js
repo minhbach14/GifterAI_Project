@@ -16,7 +16,8 @@
 
         saved: new Set(Array.isArray(initialSaved) ? initialSaved : []),
         lastMessageId: null,
-        pendingFind: null
+        pendingFind: null,
+        pendingRefine: null
     };
     
     // Sample Prompt
@@ -182,6 +183,9 @@
             state.filters = {};
             state.lastMessageId = response.message.id;
             state.pendingFind = null;
+            state.pendingRefine = null;
+            refreshHistory();
+            refreshBalance();
             $('assistant-mode').textContent = 'Gợi ý với Gemini';
             document.body.classList.add('has-results');
     
@@ -312,12 +316,17 @@
         if (state.busy || !state.profile) return;
         $('refine-error').hidden = true;
         const filters = reset ? {} : Object.fromEntries(new FormData($('refine-form')));
-        const request = { conversationId: state.conversationId, messageId: state.lastMessageId, filters };
+        const key = JSON.stringify([state.conversationId, state.lastMessageId, filters]);
+        if (state.pendingRefine?.key !== key) state.pendingRefine = { key, id: app.id('refine') };
+        const request = { conversationId: state.conversationId, messageId: state.lastMessageId,
+            filters, requestId: state.pendingRefine.id };
         busy(true,'refine');
         try {
 
             const response = await app.service.refine(request);
             state.products = response.products;
+            state.pendingRefine = null;
+            refreshBalance();
             state.filters = filters;
             if (reset) $('refine-form').reset();
             renderProducts(); 
@@ -361,6 +370,7 @@
         state.filters = {};
         state.lastMessageId = null;
         state.pendingFind = null;
+        state.pendingRefine = null;
         $('conversation').replaceChildren();
         $('conversation-shell').hidden = true;
         $('results-section').hidden = true;
@@ -371,4 +381,118 @@
         app.scrollTo($('find-a-gift'));
         $('gift-prompt').focus({ preventScroll: true });
     });
+
+    // Lịch sử: dữ liệu tải từ SQLite theo tài khoản đang xác thực.
+    async function refreshBalance() {
+        const target = $('ai-balance');
+        if (!target) return;
+        try {
+            const balance = await app.service.historyBalance();
+            target.textContent = balance.enforced ? `${balance.credits} lượt AI còn lại` : 'Xem lượt AI (chưa bật quota)';
+        } catch { target.textContent = 'Xem lượt AI'; }
+    }
+
+    async function refreshHistory() {
+        const target = $('history-list');
+        if (!target) return;
+        try {
+            $('history-error').hidden = true;
+            const items = await app.service.historyList();
+            target.replaceChildren();
+            if (!items.length) {
+                const empty = document.createElement('p');
+                empty.textContent = 'Chưa có cuộc hội thoại.';
+                target.append(empty);
+            }
+            for (const chat of items) {
+                const row = document.createElement('div');
+                row.className = 'gifter-history-row';
+                const open = document.createElement('button');
+                open.type = 'button';
+                open.className = 'text-button';
+                open.textContent = chat.title;
+                open.addEventListener('click', () => openHistory(chat.id));
+                const rename = document.createElement('button');
+                rename.type = 'button';
+                rename.textContent = 'Đổi tên';
+                rename.addEventListener('click', async () => {
+                    if (state.busy) return;
+                    const title = prompt('Tên hội thoại', chat.title);
+                    if (title === null || !title.trim()) return;
+                    try { await app.service.historyRename(chat.id, title.trim()); await refreshHistory(); }
+                    catch (error) { showError('history-error', error); }
+                });
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.textContent = 'Xóa';
+                remove.addEventListener('click', async () => {
+                    if (state.busy || !confirm('Ẩn hội thoại này khỏi lịch sử?')) return;
+                    try {
+                        await app.service.historyDelete(chat.id);
+                        if (state.conversationId === chat.id) $('new-search').click();
+                        await refreshHistory();
+                    } catch (error) { showError('history-error', error); }
+                });
+                row.append(open, rename, remove);
+                target.append(row);
+            }
+        } catch (error) { showError('history-error', error); }
+    }
+
+    async function openHistory(id) {
+        if (state.busy) return;
+        busy(true);
+        $('history-error').hidden = true;
+        try {
+            const turns = await app.service.historyRead(id);
+            if (!turns.length) throw new Error('Hội thoại chưa có phản hồi.');
+            const last = turns[turns.length - 1].result;
+            state.conversationId = id;
+            state.profile = last.profile;
+            state.products = last.products;
+            state.questions = last.questions;
+            state.filters = {};
+            state.lastMessageId = last.message.id;
+            state.pendingFind = null;
+            state.pendingRefine = null;
+            $('conversation').replaceChildren();
+            for (const turn of turns) {
+                appendMessages(turn.prompt, turn.result);
+                const feedback = $('conversation').lastElementChild.querySelector('.feedback');
+                feedback?.querySelectorAll('[data-rating]').forEach(button =>
+                    button.setAttribute('aria-pressed', String(button.dataset.rating === turn.rating)));
+            }
+            document.body.classList.add('has-results');
+            $('assistant-mode').textContent = 'Gợi ý với Gemini';
+            $('conversation-shell').hidden = false;
+            $('conversation-shell').classList.add('is-visible');
+            $('results-section').hidden = false;
+            $('results-section').classList.add('is-visible');
+            $('sort-products').value = 'relevance';
+            $('refine-error').hidden = true;
+            $('form-error').hidden = true;
+            $('gift-form').reset();
+            switchTab('describe');
+            renderQuestions();
+            renderProducts();
+            $('gift-prompt').placeholder = 'Kể thêm về họ, hoặc bắt đầu một món quà mới…';
+            app.scrollTo($('conversation-shell'));
+        } catch (error) { showError('history-error', error); }
+        finally { busy(false); }
+    }
+
+    refreshHistory();
+    refreshBalance();
+
+    // Popup còn lại (Pricing)
+    document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+    document.querySelectorAll('dialog').forEach(dialog=>{
+        dialog.addEventListener('click', event => {
+            if (event.target === dialog) {
+                const rect = dialog.getBoundingClientRect();
+                if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+            }
+        });
+    });
+
 })();

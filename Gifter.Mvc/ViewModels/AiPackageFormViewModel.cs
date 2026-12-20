@@ -26,6 +26,10 @@ public class AiPackageFormViewModel
     [Range(1, 100000, ErrorMessage = "Số lượt AI không hợp lệ.")]
     public int? Credits { get; set; }
 
+    [Display(Name = "Thời hạn gói (ngày, để trống nếu không giới hạn)")]
+    [Range(1, 3650, ErrorMessage = "Thời hạn từ 1 đến 3650 ngày.")]
+    public int? DurationDays { get; set; }
+
     [Display(Name = "Đang kinh doanh")]
     public bool IsActive { get; set; } = true;
 }

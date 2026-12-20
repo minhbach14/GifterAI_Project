@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Tra cứu đơn hàng";
+}
+<main class="account-page" id="main-content">
+    <section class="account-card account-single">
+        <h1>Tra cứu đơn hàng</h1>
+        @if (ViewBag.Error is string error) { <p class="account-error">@error</p> }
+        <form method="get" asp-action="Track" class="account-form">
+            <div class="account-field"><label for="code">Mã đơn hàng</label><input id="code" name="code" maxlength="40" required /></div>
+            <button type="submit" class="button button-primary">Tra cứu</button>
+        </form>
+    </section>
+</main>

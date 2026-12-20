@@ -1,4 +1,8 @@
 using System.Text.RegularExpressions;
+using System.Text.Json;
+using Gifter.Mvc.Data;
+using Gifter.Mvc.Helpers;
+using Microsoft.EntityFrameworkCore;
 using Gifter.Mvc.Models;
 using Gifter.Mvc.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -11,16 +15,22 @@ namespace Gifter.Mvc.Controllers;
 [AutoValidateAntiforgeryToken]
 [RequestSizeLimit(16_384)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed partial class GiftsController(BrowserIdentity browser, GiftStore store, GiftAdvisor advisor) : ControllerBase
+public sealed partial class GiftsController(BrowserIdentity browser, GiftStore store,
+    GiftAdvisor advisor, GifterContext db, ChatHistoryService history, AiUsageService usage,
+    IConfiguration config, ILogger<GiftsController> logger) : ControllerBase
 {
     [HttpPost]
     [EnableRateLimiting("gift-search")]
     public async Task<IActionResult> Find(FindRequest request, CancellationToken ct)
     {
-        if (browser.Read(HttpContext) is not { } owner)
+        if (Owner() is not { } owner)
             return BadRequest(new { message = "Phiên làm việc đã hết. Bạn tải lại trang rồi thử lại nhé." });
         if (!ValidId(request.ConversationId) || !ValidId(request.RequestId) || !ValidInput(request.UserInput))
             return BadRequest(new { message = "Yêu cầu chưa hợp lệ. Bạn kiểm tra mô tả hoặc lựa chọn rồi gửi lại nhé." });
+
+        var userId = CurrentUser.GetId(User);
+        if (userId is int uid && await history.IsDeletedAsync(uid, request.ConversationId!, ct))
+            return NotFound(new { message = "Hội thoại đã được xóa." });
 
         var existing = await store.FindByRequestAsync(owner, request.ConversationId!, request.RequestId!, ct);
         if (existing is not null)
@@ -39,15 +49,46 @@ public sealed partial class GiftsController(BrowserIdentity browser, GiftStore s
                 return NotFound(new { message = "Phiên gợi ý trước không còn khả dụng. Bạn hãy bắt đầu lại." });
         }
 
+        int? logId = null;
+        if (EnforceQuota)
+        {
+            if (userId is null) return Unauthorized(new { message = "Đăng nhập để sử dụng lượt AI." });
+            if (!User.IsInRole(Roles.Customer)) return StatusCode(403, new { message = "Dùng tài khoản khách hàng để thử gói AI." });
+            var reservation = await usage.ReserveAsync(userId.Value,
+                $"find:{request.ConversationId}:{request.RequestId}", ct);
+            if (reservation.Status != ReserveStatus.Reserved)
+            {
+                if (reservation.Status == ReserveStatus.AlreadySucceeded &&
+                    await store.FindByRequestAsync(owner, request.ConversationId!, request.RequestId!, ct) is { } replay)
+                    return Ok(replay.Result);
+                return ReserveError(reservation.Status);
+            }
+            logId = reservation.LogId;
+        }
+        var completed = false;
         try
         {
+            // Gọi API bên ngoài transaction SQLite.
             var reply = await advisor.RecommendAsync(request.ConversationId!, request.UserInput!, previous, ct);
-            var saved = await store.SaveAsync(owner, request.RequestId!, reply, ct);
+            await using var tx = await db.Database.BeginTransactionAsync(CancellationToken.None);
+            if (userId is int id) await history.TouchAsync(id, request.ConversationId!, reply.Prompt, CancellationToken.None);
+            var saved = await store.SaveAsync(owner, request.RequestId!, reply, CancellationToken.None, userId);
+            if (logId is int l) await usage.CompleteAsync(l, null, CancellationToken.None);
+            await tx.CommitAsync(CancellationToken.None);
+            completed = true;
             return Ok(saved.Result);
+        }
+        catch (ConversationDeletedException)
+        {
+            return Conflict(new { message = "Hội thoại đã được xóa." });
         }
         catch (GiftGenerationException error)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = error.Message });
+        }
+        finally
+        {
+            if (!completed && logId is int l) await ReleaseSafelyAsync(l);
         }
     }
 
@@ -55,7 +96,7 @@ public sealed partial class GiftsController(BrowserIdentity browser, GiftStore s
     [EnableRateLimiting("gift-search")]
     public async Task<IActionResult> Refine(RefineRequest request, CancellationToken ct)
     {
-        if (browser.Read(HttpContext) is not { } owner)
+        if (Owner() is not { } owner)
             return BadRequest(new { message = "Phiên làm việc đã hết. Bạn tải lại trang rồi thử lại nhé." });
         if (!ValidId(request.ConversationId) || !ValidId(request.MessageId))
             return BadRequest(new { message = "Mã gợi ý chưa hợp lệ." });
@@ -72,20 +113,52 @@ public sealed partial class GiftsController(BrowserIdentity browser, GiftStore s
             question.Id == filter.Key && question.Options.Any(option => option.Value == filter.Value))))
             return BadRequest(new { message = "Một lựa chọn tinh chỉnh chưa hợp lệ. Bạn hãy tải lại gợi ý." });
 
+        // Reset bộ lọc không gọi Gemini, không tính lượt.
+        if (filters.Values.All(value => value == "any"))
+            return Ok(new { products = reply.Result.Products });
+
+        int? logId = null;
+        if (EnforceQuota)
+        {
+            if (CurrentUser.GetId(User) is not int userId)
+                return Unauthorized(new { message = "Đăng nhập để sử dụng lượt AI." });
+            if (!User.IsInRole(Roles.Customer)) return StatusCode(403, new { message = "Dùng tài khoản khách hàng để thử gói AI." });
+            if (!ValidId(request.RequestId))
+                return BadRequest(new { message = "Thiếu mã yêu cầu tinh chỉnh." });
+            var reservation = await usage.ReserveAsync(userId,
+                $"refine:{request.ConversationId}:{request.RequestId}", ct);
+            if (reservation.Status == ReserveStatus.AlreadySucceeded && reservation.ResultJson is not null)
+                return Ok(new { products = JsonSerializer.Deserialize<ProductCard[]>(reservation.ResultJson, JsonSerializerOptions.Web) });
+            if (reservation.Status != ReserveStatus.Reserved) return ReserveError(reservation.Status);
+            logId = reservation.LogId;
+        }
+        var completed = false;
         try
         {
-            return Ok(new { products = await advisor.RefineAsync(reply, filters, ct) });
+            var products = await advisor.RefineAsync(reply, filters, ct);
+            if (logId is int l)
+            {
+                await using var tx = await db.Database.BeginTransactionAsync(CancellationToken.None);
+                await usage.CompleteAsync(l, JsonSerializer.Serialize(products, JsonSerializerOptions.Web), CancellationToken.None);
+                await tx.CommitAsync(CancellationToken.None);
+            }
+            completed = true;
+            return Ok(new { products });
         }
         catch (GiftGenerationException error)
         {
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = error.Message });
+        }
+        finally
+        {
+            if (!completed && logId is int l) await ReleaseSafelyAsync(l);
         }
     }
 
     [HttpPost("feedback")]
     public async Task<IActionResult> Feedback(FeedbackRequest request, CancellationToken ct)
     {
-        if (browser.Read(HttpContext) is not { } owner)
+        if (Owner() is not { } owner)
             return BadRequest(new { message = "Phiên làm việc đã hết. Bạn tải lại trang rồi thử lại nhé." });
         if (!ValidId(request.ConversationId) || !ValidId(request.MessageId)
             || request.Rating is not (null or "useful" or "unhelpful"))
@@ -93,6 +166,26 @@ public sealed partial class GiftsController(BrowserIdentity browser, GiftStore s
 
         var saved = await store.RateAsync(owner, request.ConversationId!, request.MessageId!, request.Rating, ct);
         return saved ? NoContent() : NotFound(new { message = "Gifter không tìm thấy câu trả lời để lưu đánh giá." });
+    }
+
+    private bool EnforceQuota => config.GetValue<bool>("AiUsage:EnforceQuota");
+
+    private string? Owner()
+        => User.Identity?.IsAuthenticated == true
+            ? CurrentUser.GetId(User) is int id ? CurrentUser.OwnerKey(id) : null
+            : browser.Read(HttpContext);
+
+    private IActionResult ReserveError(ReserveStatus status) => status switch
+    {
+        ReserveStatus.NoCredits => StatusCode(402, new { message = "Bạn đã hết lượt AI. Hãy chọn gói trên trang Pricing." }),
+        ReserveStatus.InProgress => Conflict(new { message = "Yêu cầu đang được xử lý. Vui lòng thử lại sau." }),
+        _ => Conflict(new { message = "Yêu cầu đã hoàn tất nhưng kết quả không còn khả dụng." })
+    };
+
+    private async Task ReleaseSafelyAsync(int logId)
+    {
+        try { await usage.ReleaseAsync(logId, CancellationToken.None); }
+        catch (Exception ex) { logger.LogError(ex, "Không hoàn được lượt AI {LogId}; cần đối soát", logId); }
     }
 
     private static bool ValidInput(UserInput? input)
