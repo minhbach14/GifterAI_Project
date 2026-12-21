@@ -4,6 +4,17 @@ App_Data/
 .vs/
 *.user
 
-# Local configuration and secrets 
-appsettings.Development.json
+# Local development configuration
+**/appsettings.Development.json
+appsettings.Local.json
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Local SQLite database
+**/App_Data/
+
+# macOS system files
+.DS_Store
