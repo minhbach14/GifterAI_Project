@@ -1,0 +1,15 @@
+@using Gifter.Mvc.Services
+@model (string Name, string Label, string EmptyLabel, IReadOnlyList<GiftExploreOption> Options, string? Selected)
+<div class="explore-field">
+    <label for="@Model.Name">@Model.Label</label>
+    <select id="@Model.Name" name="@Model.Name">
+        @if (Model.EmptyLabel.Length > 0)
+        {
+            <option value="">@Model.EmptyLabel</option>
+        }
+        @foreach (var option in Model.Options)
+        {
+            <option value="@option.Value" selected="@(option.Value == Model.Selected)">@option.Label</option>
+        }
+    </select>
+</div>

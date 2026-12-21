@@ -11,18 +11,68 @@ public sealed class ProductSearchService(
     IMemoryCache cache,
     ILogger<ProductSearchService> logger)
 {
+    // Trang Khám phá được render trên máy chủ nên không chờ một sàn chậm quá lâu.
+    private static readonly TimeSpan ExploreTimeout = TimeSpan.FromSeconds(25);
+
+    // Lọc và chuyển trang gọi lại cùng từ khóa; giữ kết quả ngắn hạn để không chờ lại sàn vừa lỗi.
+    private static readonly TimeSpan ExploreCacheTime = TimeSpan.FromMinutes(2);
+
+    public IReadOnlyList<string> EnabledPlatforms => EnabledProviders().Select(p => p.Platform).ToArray();
+
+    // Trang Khám phá: giữ mọi sản phẩm phù hợp của từng sàn thay vì một sản phẩm tốt nhất.
+    // matchText rỗng hoặc không có từ khóa đáng kể thì giữ nguyên kết quả sàn trả về.
+    public async Task<ExploreSearchResult> SearchAllAsync(string query, string matchText, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return new([], []);
+        var enabled = EnabledProviders();
+        var key = (nameof(SearchAllAsync), query.Trim(), string.Join(',', enabled.Select(p => p.Platform)));
+        if (!cache.TryGetValue(key, out ProductOffer[][]? results) || results is null)
+        {
+            results = await Task.WhenAll(enabled.Select(p => SearchWithTimeoutAsync(p, query, ct)));
+            if (results.Any(offers => offers.Length > 0))
+                cache.Set(key, results, ExploreCacheTime);
+        }
+        var words = Words(matchText);
+        var minMatch = words.Count == 0 ? 0 : MinMatch(words.Count);
+        // Xen kẽ các sàn theo thứ hạng để trang đầu không chỉ có một sàn.
+        var matched = results
+            .SelectMany(offers => Valid(offers)
+                .Select(o => (Offer: o, Match: Words(o.Name).Count(words.Contains)))
+                .Where(x => x.Match >= minMatch)
+                .DistinctBy(x => x.Offer.ExternalId ?? x.Offer.Url)
+                .Select((x, rank) => (x.Offer, x.Match, Rank: rank)))
+            .OrderByDescending(x => x.Match).ThenBy(x => x.Rank)
+            .Select(x => x.Offer).ToArray();
+        return new(matched, enabled.Where((_, i) => results[i].Length == 0).Select(p => p.Platform).ToArray());
+    }
+
+    private async Task<ProductOffer[]> SearchWithTimeoutAsync(IProductSearchProvider provider, string query, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(ExploreTimeout);
+        try
+        {
+            return await SearchOneAsync(provider, query, timeout.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            logger.LogWarning("[ProductSearch] {Platform}: explore timeout", provider.Platform);
+            return [];
+        }
+    }
+
     public async Task<ProductOffer[]> FindAsync(string query, Budget budget, CancellationToken ct)
     {
         var words = Words(query);
         if (words.Count == 0) return [];
-        var enabled = providers.Where(p => configuration.GetValue<bool>($"ProductSearch:{Key(p.Platform)}:Enabled")).ToArray();
+        var enabled = EnabledProviders();
         logger.LogInformation("[ProductSearch] Enabled providers: {Providers}", string.Join(", ", enabled.Select(p => p.Platform)));
         var results = await Task.WhenAll(enabled.Select(p => SearchOneAsync(p, query, ct)));
-        var minMatch = Math.Max(1, (int)Math.Ceiling(words.Count * Math.Clamp(configuration.GetValue("ProductSearch:MinKeywordMatch", 0.6), 0.5, 1.0)));
+        var minMatch = MinMatch(words.Count);
         var best = new List<(ProductOffer Offer, int Match)>();
         for (var i = 0; i < enabled.Length; i++)
         {
-            var valid = results[i].Where(o => o.Currency == "VND" && o.Price > 0 && SearchJson.Https(o.Url) is not null).ToArray();
+            var valid = Valid(results[i]).ToArray();
             var withinBudget = valid.Where(o => budget.Includes(o.Price)).ToArray();
             var matched = withinBudget.Select(o => (Offer: o, Match: Words(o.Name).Count(words.Contains)))
                 .Where(x => x.Match >= minMatch)
@@ -66,6 +116,15 @@ public sealed class ProductSearchService(
         return [];
     }
 
+    private IProductSearchProvider[] EnabledProviders() =>
+        providers.Where(p => configuration.GetValue<bool>($"ProductSearch:{Key(p.Platform)}:Enabled")).ToArray();
+
+    private int MinMatch(int wordCount) =>
+        Math.Max(1, (int)Math.Ceiling(wordCount * Math.Clamp(configuration.GetValue("ProductSearch:MinKeywordMatch", 0.6), 0.5, 1.0)));
+
+    private static IEnumerable<ProductOffer> Valid(IEnumerable<ProductOffer> offers) =>
+        offers.Where(o => o.Currency == "VND" && o.Price > 0 && SearchJson.Https(o.Url) is not null);
+
     private static string Key(string platform) => platform == "TikTok Shop" ? "TikTok" : platform;
     private static HashSet<string> Words(string value) =>
         Regex.Matches(GiftRules.Normalize(value), @"[a-z0-9]{2,}")
@@ -73,3 +132,6 @@ public sealed class ProductSearchService(
             .Where(w => w is not ("cho" or "qua" or "tang" or "voi" or "loai" or "mau" or "cua"))
             .ToHashSet(StringComparer.Ordinal);
 }
+
+// EmptyPlatforms: sàn đang bật nhưng không trả về sản phẩm nào (lỗi, quá thời gian hoặc không có hàng).
+public sealed record ExploreSearchResult(ProductOffer[] Offers, string[] EmptyPlatforms);

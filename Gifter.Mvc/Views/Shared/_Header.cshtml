@@ -1,4 +1,9 @@
 @inject Gifter.Mvc.Services.SiteAssets Assets
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isHome = currentController == "Home";
+    var isExplore = currentController == "Explore";
+}
 <header class="site-header" id="site-header">
     <div class="header-inner">
         <a asp-controller="Home" asp-action="Index" class="brand" aria-label="GIFTER — Trang chủ">
@@ -18,7 +23,8 @@
             <nav class="main-nav" aria-label="Điều hướng chính">
                 <a href="/Blog">Blog</a>
                 <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="how-it-works">Cách hoạt động</a>
-                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="find-a-gift">Tìm quà <span data-icon="sparkles"></span></a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="find-a-gift" class="@(isHome ? "active" : null)" aria-current="@(isHome ? "page" : null)">Tìm quà <span data-icon="sparkles"></span></a>
+                <a asp-area="" asp-controller="Explore" asp-action="Index" class="@(isExplore ? "active" : null)" aria-current="@(isExplore ? "page" : null)">Khám phá</a>
                 <a href="/Pricing">Gói AI</a>
             </nav>
             <partial name="_LoginPartial" />

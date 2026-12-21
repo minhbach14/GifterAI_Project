@@ -1,0 +1,132 @@
+@using Gifter.Mvc.Services
+@model GiftExploreViewModel
+@{
+    var query = Model.Query;
+    var results = Model.Results;
+    var selectedPlatform = Model.Platforms.FirstOrDefault(p => p.Platform == query.Platform)?.Platform;
+    string[] suggestions = ["bình giữ nhiệt", "nến thơm", "tai nghe bluetooth", "sổ tay da", "gấu bông"];
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/gift-explore.css" asp-append-version="true">
+}
+
+@section Scripts {
+    <script src="~/js/gift-explore.js" asp-append-version="true" defer></script>
+}
+
+<main id="main-content" class="explore-page">
+    <header class="explore-hero">
+        <h1>Khám phá sản phẩm quà tặng</h1>
+        <p>Nhập món quà bạn đang nghĩ tới. Gifter tìm sản phẩm thật trên Tiki, Lazada và TikTok Shop.</p>
+    </header>
+
+    <form id="explore-form" class="explore-form" asp-controller="Explore" asp-action="Index" method="get">
+        @if (selectedPlatform is not null)
+        {
+            <input type="hidden" name="Platform" value="@selectedPlatform">
+        }
+        <div class="explore-search">
+            <label class="sr-only" for="Keyword">Từ khóa</label>
+            <input id="Keyword" name="Keyword" type="search" maxlength="80" value="@query.Keyword"
+                   placeholder="Ví dụ: bình giữ nhiệt, nến thơm, tai nghe…">
+            <button type="submit" class="button" id="explore-submit">
+                <span class="button-label">Tìm sản phẩm</span>
+            </button>
+        </div>
+        <div class="explore-filters">
+            <partial name="_OptionSelect" model='(nameof(query.Category), "Danh mục", "Tất cả", GiftExploreOptions.Categories, query.Category)' />
+            <partial name="_OptionSelect" model='(nameof(query.Recipient), "Người nhận", "Bất kỳ ai", GiftExploreOptions.Recipients, query.Recipient)' />
+            <partial name="_OptionSelect" model='(nameof(query.Occasion), "Dịp tặng", "Bất kỳ dịp nào", GiftExploreOptions.Occasions, query.Occasion)' />
+            <div class="explore-field">
+                <label for="MinPrice">Giá từ (đ)</label>
+                <input id="MinPrice" name="MinPrice" type="number" min="0" max="1000000000" value="@query.MinPrice" placeholder="0">
+            </div>
+            <div class="explore-field">
+                <label for="MaxPrice">Đến (đ)</label>
+                <input id="MaxPrice" name="MaxPrice" type="number" min="0" max="1000000000" value="@query.MaxPrice" placeholder="Không giới hạn">
+            </div>
+            <partial name="_OptionSelect" model='(nameof(query.SortBy), "Sắp xếp", "", GiftExploreOptions.Sorts, query.SortBy)' />
+        </div>
+        <p id="explore-status" class="explore-status" role="status" hidden>Đang tìm trên các sàn, có thể mất vài chục giây…</p>
+    </form>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="explore-errors" role="alert">
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(value => value.Errors))
+            {
+                <p>@(string.IsNullOrEmpty(error.ErrorMessage) ? "Điều kiện lọc chưa hợp lệ." : error.ErrorMessage)</p>
+            }
+        </div>
+    }
+    else if (!Model.HasSearched)
+    {
+        <section class="explore-empty">
+            <h2>Bạn muốn tìm món gì?</h2>
+            <p>Nhập từ khóa hoặc chọn người nhận, dịp tặng rồi bấm Tìm sản phẩm. Bạn cũng có thể thử:</p>
+            <div class="explore-suggestions">
+                @foreach (var suggestion in suggestions)
+                {
+                    <a asp-action="Index" asp-route-Keyword="@suggestion" data-explore-search>@suggestion</a>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section aria-label="Kết quả tìm kiếm">
+            <nav class="explore-platforms" aria-label="Lọc theo sàn">
+                <a asp-action="Index" asp-all-route-data="query.ToRouteValues(1, null)"
+                   aria-current="@(selectedPlatform is null ? "true" : null)">Tất cả (@Model.TotalMatches)</a>
+                @foreach (var platform in Model.Platforms)
+                {
+                    <a asp-action="Index" asp-all-route-data="query.ToRouteValues(1, platform.Platform)"
+                       aria-current="@(selectedPlatform == platform.Platform ? "true" : null)">@platform.Platform (@platform.Count)</a>
+                }
+            </nav>
+            @if (Model.EmptyPlatforms.Count > 0)
+            {
+                <p class="explore-warning" role="status">Chưa nhận được kết quả từ @string.Join(", ", Model.EmptyPlatforms). Sàn có thể đang phản hồi chậm, bạn thử tìm lại sau ít phút nhé.</p>
+            }
+
+            @if (results.TotalItems == 0)
+            {
+                <div class="explore-empty">
+                    <h2>Chưa tìm thấy sản phẩm phù hợp</h2>
+                    <p>Bạn thử từ khóa ngắn hơn, mở rộng khoảng giá hoặc chọn sàn khác.</p>
+                    <a class="button button-outline" asp-action="Index">Tìm lại từ đầu</a>
+                </div>
+            }
+            else
+            {
+                <div class="explore-grid">
+                    @foreach (var offer in results.Items)
+                    {
+                        <partial name="_ProductOfferCard" model="offer" />
+                    }
+                </div>
+
+                @if (results.TotalPages > 1)
+                {
+                    <nav class="explore-pagination" aria-label="Phân trang">
+                        @if (results.HasPreviousPage)
+                        {
+                            <a asp-action="Index" asp-all-route-data="query.ToRouteValues(results.Page - 1, selectedPlatform)" rel="prev">Trước</a>
+                        }
+                        @for (var number = 1; number <= results.TotalPages; number++)
+                        {
+                            <a asp-action="Index" asp-all-route-data="query.ToRouteValues(number, selectedPlatform)"
+                               aria-label="Trang @number" aria-current="@(number == results.Page ? "page" : null)">@number</a>
+                        }
+                        @if (results.HasNextPage)
+                        {
+                            <a asp-action="Index" asp-all-route-data="query.ToRouteValues(results.Page + 1, selectedPlatform)" rel="next">Tiếp</a>
+                        }
+                    </nav>
+                }
+                <p class="explore-note">Giá tham khảo tại lúc tra cứu. Bạn kiểm tra lại giá, biến thể và phí vận chuyển tại nơi bán nhé.</p>
+            }
+        </section>
+    }
+</main>

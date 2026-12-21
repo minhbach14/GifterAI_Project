@@ -138,6 +138,7 @@ builder.Services.AddTransient<IProductSearchProvider, LazadaSearch>();
 // Service điều phối tìm kiếm và gợi ý quà tặng
 builder.Services.AddScoped<ProductSearchService>();
 builder.Services.AddScoped<GiftAdvisor>();
+builder.Services.AddScoped<IGiftExploreService, GiftExploreService>();
 
 // Gemini AI
 builder.Services.AddOptions<GeminiOptions>().BindConfiguration("Gemini");

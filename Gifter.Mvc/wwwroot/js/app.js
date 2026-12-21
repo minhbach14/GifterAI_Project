@@ -80,6 +80,15 @@
         $('gift-prompt').value = examples[button.dataset.example];
         $('gift-prompt').focus();
     }));
+
+    // Trang Khám phá mở trang chủ với ?prompt=...: điền sẵn, người dùng tự bấm gửi.
+    const presetPrompt = new URLSearchParams(location.search).get('prompt')?.trim();
+    if (presetPrompt) {
+        $('gift-prompt').value = presetPrompt.slice(0, $('gift-prompt').maxLength);
+        history.replaceState(null, '', location.pathname);
+        $('gift-prompt').focus();
+    }
+
     function busy(value, kind = 'find') {
         state.busy = value;
         $('find-gifts').disabled = value;
