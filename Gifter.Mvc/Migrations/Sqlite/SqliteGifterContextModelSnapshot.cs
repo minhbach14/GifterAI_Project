@@ -463,7 +463,7 @@ namespace Gifter.Mvc.Migrations.Sqlite
                     b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("OrderItemId")
+                    b.Property<int?>("OrderItemId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("RemainingCredits")
@@ -479,6 +479,10 @@ namespace Gifter.Mvc.Migrations.Sqlite
 
                     b.HasIndex("OrderItemId")
                         .IsUnique();
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[OrderItemId] IS NULL");
 
                     b.HasIndex("UserId", "ExpiresAt");
 
@@ -574,8 +578,7 @@ namespace Gifter.Mvc.Migrations.Sqlite
                     b.HasOne("Gifter.Mvc.Models.OrderItem", "OrderItem")
                         .WithOne()
                         .HasForeignKey("Gifter.Mvc.Models.UserAiEntitlement", "OrderItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Gifter.Mvc.Models.AppUser", "User")
                         .WithMany()

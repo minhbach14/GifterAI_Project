@@ -309,6 +309,10 @@ public class AccountController : Controller
             new(ClaimTypes.Email, user.Email),
             new(ClaimTypes.Role, user.Role)
         };
+        if (user.Role == Roles.Admin)
+            claims.Add(new Claim(CurrentUser.AdminSessionClaim,
+                CurrentUser.AdminSessionVersion(user.PasswordHash)));
+
         var identity = new ClaimsIdentity(claims,
             CookieAuthenticationDefaults.AuthenticationScheme);
         var properties = new AuthenticationProperties { IsPersistent = isPersistent };

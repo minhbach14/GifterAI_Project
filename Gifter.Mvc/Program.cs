@@ -1,6 +1,8 @@
 using System.Threading.RateLimiting;
 using Gifter.Mvc.Data;
 using Gifter.Mvc.Helpers;
+using Gifter.Mvc.Models;
+using Microsoft.AspNetCore.Authentication;
 using Gifter.Mvc.Services;
 using Gifter.Mvc.Services.ProductSearch;
 using Microsoft.AspNetCore.DataProtection;
@@ -76,6 +78,29 @@ builder.Services
 
         // HTTP -> HTTPS 
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+
+        // Vô hiệu hóa cookie Admin cũ khi mật khẩu bị đổi hoặc role không còn hợp lệ.
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var principal = context.Principal;
+            if (principal?.IsInRole(Roles.Admin) != true) return;
+
+            var id = CurrentUser.GetId(principal);
+            var db = context.HttpContext.RequestServices.GetRequiredService<GifterContext>();
+            var passwordHash = id.HasValue
+                ? await db.Users.AsNoTracking()
+                    .Where(u => u.Id == id.Value && u.Role == Roles.Admin)
+                    .Select(u => u.PasswordHash)
+                    .SingleOrDefaultAsync(context.HttpContext.RequestAborted)
+                : null;
+            var sessionVersion = principal.FindFirst(CurrentUser.AdminSessionClaim)?.Value;
+            if (passwordHash is not null &&
+                string.Equals(sessionVersion, CurrentUser.AdminSessionVersion(passwordHash),
+                    StringComparison.Ordinal)) return;
+
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        };
     });
 builder.Services.AddAuthorization();
 
@@ -183,7 +208,18 @@ builder.Services.AddScoped<BlogImageService>();
 
 var app = builder.Build();
 
-if (configuration.GetValue<bool>("seed-admin"))
+var seedAdmin = configuration.GetValue<bool>("seed-admin");
+var resetAdmin = configuration.GetValue<bool>("reset-admin");
+if (seedAdmin && resetAdmin)
+    throw new InvalidOperationException("Chỉ chọn một lệnh seed-admin hoặc reset-admin.");
+
+if (resetAdmin)
+{
+    await DbInitializer.ResetAdminPasswordAsync(app.Services, configuration);
+    return;
+}
+
+if (seedAdmin)
 {
     await DbInitializer.InitializeAsync(
         app.Services,
