@@ -65,6 +65,8 @@ public abstract class GifterContext(DbContextOptions options) : DbContext(option
             .OnDelete(DeleteBehavior.Restrict);
         var rights = modelBuilder.Entity<UserAiEntitlement>();
         rights.HasIndex(e => e.OrderItemId).IsUnique();
+        // SQLite cho phép nhiều NULL trong unique index; chặn khoản tặng thứ hai cho cùng user.
+        rights.HasIndex(e => e.UserId).IsUnique().HasFilter("[OrderItemId] IS NULL");
         rights.HasIndex(e => new { e.UserId, e.ExpiresAt });
         rights.HasOne(e => e.User).WithMany().HasForeignKey(e => e.UserId)
             .OnDelete(DeleteBehavior.Restrict);

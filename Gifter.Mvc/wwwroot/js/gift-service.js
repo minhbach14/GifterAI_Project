@@ -28,9 +28,11 @@
             }
             if (!response.ok) {
                 const problem = await response.json().catch(() => null);
-                throw new Error(problem?.message || (response.status === 401 ? 'Bạn cần đăng nhập để sử dụng AI.' : response.status === 400
+                const error = new Error(problem?.message || (response.status === 401 ? 'Bạn cần đăng nhập để sử dụng AI.' : response.status === 400
                     ? 'Yêu cầu chưa hợp lệ. Bạn tải lại trang rồi thử lại nhé.'
                     : 'Chưa thể kết nối với Gifter. Bạn thử lại nhé.'));
+                error.status = response.status;
+                throw error;
             }
             return response.status === 204 ? null : await response.json();
         } catch (error) {

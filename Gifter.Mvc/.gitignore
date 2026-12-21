@@ -3,3 +3,7 @@ obj/
 App_Data/
 .vs/
 *.user
+
+# Local configuration and secrets 
+appsettings.Development.json
+.env

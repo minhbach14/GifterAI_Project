@@ -87,16 +87,6 @@
 .gifter-table { width: 100%; border-collapse: collapse; text-align: left; }
 .gifter-table th, .gifter-table td { padding: 12px; border-bottom: 1px solid var(--line, #e7e5ee); }
 .gifter-table th { color: var(--muted, #5f5c6b); font-size: 13px; }
-.gifter-history { width: min(100% - 32px, 1120px); margin: 100px auto 20px;
-    padding: 18px; border: 1px solid var(--line, #e7e5ee); border-radius: 18px;
-    background: var(--paper, white); }
-.gifter-history-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-.gifter-history-heading h2 { margin: 0; font-size: 17px; }
-#history-list { display: grid; gap: 6px; margin-top: 10px; max-height: 260px; overflow-y: auto; }
-.gifter-history-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-bottom: 1px solid var(--line, #e7e5ee); }
-.gifter-history-row button:first-child { flex: 1; text-align: left; overflow-wrap: anywhere; min-width: 0; }
-.gifter-history-row button:not(:first-child) { padding: 5px 8px; border: 1px solid var(--line, #e7e5ee); border-radius: 8px; background: transparent; cursor: pointer; }
-
 /* Profile dashboard: giữ nhận diện tím/lavender của Gifter. */
 .profile-page {
     min-height: 75vh;
@@ -166,8 +156,6 @@
 .profile-visibility > label:last-child { border-bottom: 0; }
 .profile-switch { width: 38px; height: 20px; accent-color: var(--purple, #6042e8); cursor: pointer; flex: 0 0 auto; }
 .profile-page .field-validation-valid, .profile-page .validation-summary-valid, .profile-page [hidden] { display: none !important; }
-#chat-history { scroll-margin-top: 100px; }
-.gifter-history + .finder { padding-top: 40px; }
 @media (max-width: 650px) {
     .profile-page { padding: 106px 16px 40px; }
     .profile-hero { align-items: flex-start; flex-direction: column; }

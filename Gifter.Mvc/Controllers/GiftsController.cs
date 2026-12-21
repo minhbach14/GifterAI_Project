@@ -17,12 +17,16 @@ namespace Gifter.Mvc.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed partial class GiftsController(BrowserIdentity browser, GiftStore store,
     GiftAdvisor advisor, GifterContext db, ChatHistoryService history, AiUsageService usage,
-    IConfiguration config, ILogger<GiftsController> logger) : ControllerBase
+    ILogger<GiftsController> logger) : ControllerBase
 {
     [HttpPost]
     [EnableRateLimiting("gift-search")]
     public async Task<IActionResult> Find(FindRequest request, CancellationToken ct)
     {
+        if (CurrentUser.GetId(User) is not int signedInId)
+            return Unauthorized(new { message = "Đăng nhập để sử dụng credits AI." });
+        if (!User.IsInRole(Roles.Customer))
+            return StatusCode(403, new { message = "Hãy sử dụng tài khoản khách hàng để tìm quà với AI." });
         if (Owner() is not { } owner)
             return BadRequest(new { message = "Phiên làm việc đã hết. Bạn tải lại trang rồi thử lại nhé." });
         if (!ValidId(request.ConversationId) || !ValidId(request.RequestId) || !ValidInput(request.UserInput))
@@ -50,11 +54,8 @@ public sealed partial class GiftsController(BrowserIdentity browser, GiftStore s
         }
 
         int? logId = null;
-        if (EnforceQuota)
         {
-            if (userId is null) return Unauthorized(new { message = "Đăng nhập để sử dụng lượt AI." });
-            if (!User.IsInRole(Roles.Customer)) return StatusCode(403, new { message = "Dùng tài khoản khách hàng để thử gói AI." });
-            var reservation = await usage.ReserveAsync(userId.Value,
+            var reservation = await usage.ReserveAsync(signedInId,
                 $"find:{request.ConversationId}:{request.RequestId}", ct);
             if (reservation.Status != ReserveStatus.Reserved)
             {
@@ -96,6 +97,10 @@ public sealed partial class GiftsController(BrowserIdentity browser, GiftStore s
     [EnableRateLimiting("gift-search")]
     public async Task<IActionResult> Refine(RefineRequest request, CancellationToken ct)
     {
+        if (CurrentUser.GetId(User) is not int signedInId)
+            return Unauthorized(new { message = "Đăng nhập để sử dụng credits AI." });
+        if (!User.IsInRole(Roles.Customer))
+            return StatusCode(403, new { message = "Hãy sử dụng tài khoản khách hàng để tìm quà với AI." });
         if (Owner() is not { } owner)
             return BadRequest(new { message = "Phiên làm việc đã hết. Bạn tải lại trang rồi thử lại nhé." });
         if (!ValidId(request.ConversationId) || !ValidId(request.MessageId))
@@ -118,14 +123,10 @@ public sealed partial class GiftsController(BrowserIdentity browser, GiftStore s
             return Ok(new { products = reply.Result.Products });
 
         int? logId = null;
-        if (EnforceQuota)
         {
-            if (CurrentUser.GetId(User) is not int userId)
-                return Unauthorized(new { message = "Đăng nhập để sử dụng lượt AI." });
-            if (!User.IsInRole(Roles.Customer)) return StatusCode(403, new { message = "Dùng tài khoản khách hàng để thử gói AI." });
             if (!ValidId(request.RequestId))
                 return BadRequest(new { message = "Thiếu mã yêu cầu tinh chỉnh." });
-            var reservation = await usage.ReserveAsync(userId,
+            var reservation = await usage.ReserveAsync(signedInId,
                 $"refine:{request.ConversationId}:{request.RequestId}", ct);
             if (reservation.Status == ReserveStatus.AlreadySucceeded && reservation.ResultJson is not null)
                 return Ok(new { products = JsonSerializer.Deserialize<ProductCard[]>(reservation.ResultJson, JsonSerializerOptions.Web) });
@@ -167,8 +168,6 @@ public sealed partial class GiftsController(BrowserIdentity browser, GiftStore s
         var saved = await store.RateAsync(owner, request.ConversationId!, request.MessageId!, request.Rating, ct);
         return saved ? NoContent() : NotFound(new { message = "Gifter không tìm thấy câu trả lời để lưu đánh giá." });
     }
-
-    private bool EnforceQuota => config.GetValue<bool>("AiUsage:EnforceQuota");
 
     private string? Owner()
         => User.Identity?.IsAuthenticated == true

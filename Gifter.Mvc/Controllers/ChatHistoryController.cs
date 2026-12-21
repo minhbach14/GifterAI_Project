@@ -10,7 +10,7 @@ namespace Gifter.Mvc.Controllers;
 [Route("api/chat-history")]
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class ChatHistoryController(ChatHistoryService history, AiUsageService usage, IConfiguration config) : ControllerBase
+public sealed class ChatHistoryController(ChatHistoryService history, AiUsageService usage) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> List(CancellationToken ct)
@@ -21,7 +21,7 @@ public sealed class ChatHistoryController(ChatHistoryService history, AiUsageSer
     {
         if (CurrentUser.GetId(User) is not int id) return Unauthorized();
         return Ok(new { credits = await usage.BalanceAsync(id, ct),
-            enforced = config.GetValue<bool>("AiUsage:EnforceQuota") });
+            enforced = true });
     }
 
     [HttpGet("{conversationId}")]

@@ -33,7 +33,20 @@
                             <span class="tab-caption">- Gợi mở</span>
                         </button>
                     </div>
-                    <span class="composer-signature"></span>
+                    <div class="composer-tools">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <button type="button" id="history-toggle" class="composer-tool" aria-haspopup="dialog" aria-controls="chat-history"><span data-icon="clock"></span> Lịch sử</button>
+                            @if (User.IsInRole(Roles.Customer))
+                            {
+                                <a asp-controller="Orders" asp-action="Usage" class="credit-pill"><span data-icon="sparkles"></span><span id="ai-balance" aria-live="polite">Credits…</span></a>
+                            }
+                        }
+                        else
+                        {
+                            <button type="button" id="guest-credit" class="credit-pill" aria-haspopup="dialog"><span data-icon="sparkles"></span> Nhận credits miễn phí</button>
+                        }
+                    </div>
                 </div>
 
                 <!-- Composer describe -->

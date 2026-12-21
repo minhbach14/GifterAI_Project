@@ -52,6 +52,16 @@ public class AccountController : Controller
         };
         user.PasswordHash = _hasher.HashPassword(user, vm.Password);
         _db.Users.Add(user);
+        var welcomeCredits = Math.Clamp(_config.GetValue("AiUsage:WelcomeCredits", 5), 1, 100);
+        _db.UserAiEntitlements.Add(new UserAiEntitlement
+        {
+            User = user,
+            TotalCredits = welcomeCredits,
+            RemainingCredits = welcomeCredits,
+            ActivatedAt = DateTime.UtcNow,
+            ExpiresAt = null
+        });
+        // Một SaveChanges: tạo user và khoản tặng cùng transaction.
         try { await _db.SaveChangesAsync(); }
         // xử lý hai yêu cầu đăng ký cùng email đồng thời.
         catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
@@ -210,7 +220,7 @@ public class AccountController : Controller
             HasAvatar = user.AvatarData is { Length: > 0 }, OpenEditor = openEditor,
             ShowAiUsage = user.ShowAiUsage, ShowChatHistory = user.ShowChatHistory,
             ShowOrders = user.ShowOrders, ShowActivity = user.ShowActivity,
-            QuotaEnforced = _config.GetValue<bool>("AiUsage:EnforceQuota"),
+            QuotaEnforced = true,
             Edit = editModel ?? new ProfileViewModel
             {
                 FullName = user.FullName, Username = user.Username, Bio = user.Bio,

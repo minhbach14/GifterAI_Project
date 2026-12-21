@@ -1,7 +1,15 @@
+@using Microsoft.Extensions.Configuration
 @model HomeViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var customer = User.IsInRole(Roles.Customer);
+    var welcomeCredits = Math.Clamp(Configuration.GetValue("AiUsage:WelcomeCredits", 5), 1, 100);
+}
 
 @section Styles {
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/gifter-chat.css" asp-append-version="true">
 }
 
 <main id="main-content"
@@ -11,25 +19,48 @@
     data-refine-url="@Url.Action("Refine", "Gifts")"
     data-feedback-url="@Url.Action("Feedback", "Gifts")"
     data-history-url="@Url.Action("List", "ChatHistory")"
-    data-history-enabled="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <aside id="chat-history" class="gifter-history" aria-label="Lịch sử hội thoại">
-            <div class="gifter-history-heading">
-                <h2>Lịch sử hội thoại</h2>
-                @if (User.IsInRole(Roles.Customer))
-                {
-                    <a asp-controller="Orders" asp-action="Usage" id="ai-balance">Xem lượt AI</a>
-                }
-            </div>
-            <p id="history-error" class="inline-error" hidden></p>
-            <div id="history-list"></div>
-        </aside>
-    }
+    data-history-enabled="@(signedIn ? "true" : "false")"
+    data-customer="@(customer ? "true" : "false")">
     <partial name="_GiftFinder" model="Model" />
     <partial name="_GiftResults" />
     <partial name="_HowItWorks" />
     <partial name="_ProductCardTemplate" />
+
+    @if (signedIn)
+    {
+        <dialog id="chat-history" class="history-drawer" aria-labelledby="history-title">
+            <div class="history-head">
+                <div><h2 id="history-title">Hội thoại của bạn</h2><p>Tiếp tục tìm món quà còn dang dở.</p></div>
+                <button type="button" class="history-close" data-close-dialog aria-label="Đóng lịch sử"><span data-icon="close"></span></button>
+            </div>
+            <button type="button" id="history-new" class="button button-primary history-new"><span data-icon="pen"></span> Hội thoại mới</button>
+            <label class="history-search"><span class="sr-only">Tìm hội thoại</span><input type="search" id="history-search" placeholder="Tìm theo tên hội thoại"></label>
+            <p id="history-error" class="inline-error" role="alert" hidden></p>
+            <div id="history-list" aria-live="polite"><p>Đang tải hội thoại…</p></div>
+            @if (customer)
+            {
+                <a class="history-footer" asp-controller="Orders" asp-action="Usage">Quản lý credits <span data-icon="arrow-right"></span></a>
+            }
+        </dialog>
+    }
+
+    <dialog id="gift-auth-dialog" class="modal gift-gate" aria-labelledby="gift-auth-title">
+        <button type="button" class="modal-close" data-close-dialog aria-label="Đóng"><span data-icon="close"></span></button>
+        <div class="modal-mark"><span data-icon="sparkles"></span></div>
+        <h2 id="gift-auth-title">Mở khóa gợi ý AI</h2>
+        <p>Đăng ký tài khoản để nhận <strong>@welcomeCredits credits miễn phí</strong> và lưu lại các hội thoại của bạn.</p>
+        <a asp-controller="Account" asp-action="Register" class="button button-primary" data-keep-draft>Đăng ký miễn phí</a>
+        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/" class="button gift-gate-secondary" data-keep-draft>Đã có tài khoản? Đăng nhập</a>
+        <button type="button" class="text-button" data-close-dialog>Để sau</button>
+    </dialog>
+    <dialog id="gift-credit-dialog" class="modal gift-gate" aria-labelledby="gift-credit-title">
+        <button type="button" class="modal-close" data-close-dialog aria-label="Đóng"><span data-icon="close"></span></button>
+        <div class="modal-mark"><span data-icon="sparkles"></span></div>
+        <h2 id="gift-credit-title">Bạn đã hết credits</h2>
+        <p>Chọn thêm gói AI để tiếp tục nhận gợi ý quà và tinh chỉnh kết quả.</p>
+        <a asp-controller="Pricing" asp-action="Index" class="button button-primary">Xem các gói AI</a>
+        <button type="button" class="text-button" data-close-dialog>Để sau</button>
+    </dialog>
 </main>
 
 @section Scripts {

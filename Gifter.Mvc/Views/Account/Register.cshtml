@@ -1,4 +1,9 @@
-﻿@model RegisterViewModel
+@using Microsoft.Extensions.Configuration
+@model RegisterViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var welcomeCredits = Math.Clamp(Configuration.GetValue("AiUsage:WelcomeCredits", 5), 1, 100);
+}
 @{
     ViewData["Title"] = "Đăng ký";
 }
@@ -12,7 +17,7 @@
         <section class="account-card" aria-labelledby="account-title">
             <p class="account-kicker">TÀI KHOẢN GIFTER</p>
             <h2 id="account-title">Tạo tài khoản</h2>
-            <p class="account-description">Chỉ cần một vài thông tin cơ bản.</p>
+            <p class="account-description">Đăng ký miễn phí và nhận ngay @welcomeCredits credits AI chào mừng.</p>
             <form asp-area="" asp-controller="Account" asp-action="Register" method="post" class="account-form">
                 <div asp-validation-summary="ModelOnly" class="account-error" role="alert"></div>
                 <div class="account-field">

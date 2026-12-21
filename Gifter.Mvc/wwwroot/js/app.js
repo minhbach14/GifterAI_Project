@@ -5,6 +5,27 @@
 
     const initialSaved = app.storage.get('saved', []);
     const artwork = $('main-content').dataset;
+    const signedIn = artwork.historyEnabled === 'true';
+    const isCustomer = artwork.customer === 'true';
+    const draftKey = 'gifter:auth-draft:v1';
+    let guestDraft = null;
+    function showGate(id) {
+        const dialog = $(id);
+        if (dialog && !dialog.open) dialog.showModal();
+    }
+    function handleAiError(id, error) {
+        showError(id, error);
+        if (error.status === 401) showGate('gift-auth-dialog');
+        if (error.status === 402) { showGate('gift-credit-dialog'); refreshBalance(); }
+    }
+    // Chỉ giữ nháp Describe/Guide trong tab hiện tại khi người dùng chọn đăng nhập/đăng ký.
+    document.querySelectorAll('[data-keep-draft]').forEach(link => link.addEventListener('click', () => {
+        try {
+            if (guestDraft) sessionStorage.setItem(draftKey, JSON.stringify({ input: guestDraft, at: Date.now() }));
+        } catch { /* Không chặn đăng nhập nếu trình duyệt không cho lưu nháp. */ }
+    }));
+    $('guest-credit')?.addEventListener('click', () => showGate('gift-auth-dialog'));
+
     const state = {
         mode: 'describe',
         busy: false,
@@ -166,6 +187,12 @@
             guide = { recipient: $('recipient').value, age: $('age').value, occasion: $('occasion').value, budget: $('budget').value, details: $('more-about').value.trim() }; prompt = guidePrompt(guide);
         }
         const input = { mode: state.mode, prompt, guide };
+        guestDraft = input;
+        if (!signedIn) { showGate('gift-auth-dialog'); return; }
+        if (!isCustomer) {
+            showError('form-error', new Error('Hãy dùng tài khoản khách hàng để tìm quà bằng AI.'));
+            return;
+        }
         const inputKey = JSON.stringify(input);
         if (state.pendingFind?.inputKey !== inputKey) {
             state.pendingFind = { inputKey, id: app.id('req') };
@@ -184,6 +211,7 @@
             state.lastMessageId = response.message.id;
             state.pendingFind = null;
             state.pendingRefine = null;
+            guestDraft = null;
             refreshHistory();
             refreshBalance();
             $('assistant-mode').textContent = 'Gợi ý với Gemini';
@@ -220,7 +248,7 @@
     
             // Cuộn trang mượt đến phần hội thoại
             app.scrollTo(conversation);
-        } catch (error) { showError('form-error', error); }
+        } catch (error) { handleAiError('form-error', error); }
         finally { busy(false); }
     });
     function renderQuestions() {
@@ -334,7 +362,7 @@
             app.toast(reset ? 'Đã đặt lại các lựa chọn tinh chỉnh.' : 'Đã cập nhật danh sách quà tặng.');
             if (matchMedia('(max-width:700px)').matches) app.scrollTo($('results-title'));
         }
-        catch (error) { showError('refine-error', error); }
+        catch (error) { handleAiError('refine-error', error); }
         finally { busy(false, 'refine'); }
     }
     $('refine-form').addEventListener('submit', event => {
@@ -388,8 +416,34 @@
         if (!target) return;
         try {
             const balance = await app.service.historyBalance();
-            target.textContent = balance.enforced ? `${balance.credits} lượt AI còn lại` : 'Xem lượt AI (chưa bật quota)';
-        } catch { target.textContent = 'Xem lượt AI'; }
+            target.textContent = `${balance.credits} credits`;
+        } catch { target.textContent = 'Xem credits'; }
+    }
+
+    const drawer = $('chat-history');
+    const historyToggle = $('history-toggle');
+    function openDrawer() {
+        if (!drawer || drawer.open) return;
+        drawer.showModal();
+        refreshHistory();
+    }
+    historyToggle?.addEventListener('click', openDrawer);
+    $('history-new')?.addEventListener('click', () => {
+        if (state.busy) return;
+        drawer.close();
+        $('new-search').click();
+    });
+    $('history-search')?.addEventListener('input', filterHistory);
+    function filterHistory() {
+        const value = ($('history-search')?.value || '').trim().toLocaleLowerCase('vi');
+        const rows = [...document.querySelectorAll('#history-list .gifter-history-row')];
+        let visible = 0;
+        rows.forEach(row => {
+            row.hidden = !row.dataset.title.toLocaleLowerCase('vi').includes(value);
+            if (!row.hidden) visible++;
+        });
+        const empty = $('history-no-match');
+        if (empty) empty.hidden = visible > 0 || rows.length === 0;
     }
 
     async function refreshHistory() {
@@ -401,16 +455,24 @@
             target.replaceChildren();
             if (!items.length) {
                 const empty = document.createElement('p');
-                empty.textContent = 'Chưa có cuộc hội thoại.';
+                empty.textContent = 'Chưa có hội thoại. Bắt đầu tìm quà để lưu gợi ý đầu tiên.';
                 target.append(empty);
             }
             for (const chat of items) {
                 const row = document.createElement('div');
                 row.className = 'gifter-history-row';
+                row.dataset.title = chat.title;
+                row.classList.toggle('is-current', state.conversationId === chat.id);
                 const open = document.createElement('button');
                 open.type = 'button';
-                open.className = 'text-button';
-                open.textContent = chat.title;
+                open.className = 'history-item';
+                open.innerHTML = app.icon('chat');
+                const label = document.createElement('span');
+                label.className = 'history-item-title';
+                label.textContent = chat.title;
+                open.title = chat.title;
+                if (state.conversationId === chat.id) open.setAttribute('aria-current','true');
+                open.append(label);
                 open.addEventListener('click', () => openHistory(chat.id));
                 const rename = document.createElement('button');
                 rename.type = 'button';
@@ -433,9 +495,18 @@
                         await refreshHistory();
                     } catch (error) { showError('history-error', error); }
                 });
-                row.append(open, rename, remove);
+                const actions = document.createElement('div');
+                actions.className = 'history-actions';
+                actions.append(rename, remove);
+                row.append(open, actions);
                 target.append(row);
             }
+            const unmatched = document.createElement('p');
+            unmatched.id = 'history-no-match';
+            unmatched.hidden = true;
+            unmatched.textContent = 'Không tìm thấy hội thoại phù hợp.';
+            target.append(unmatched);
+            filterHistory();
         } catch (error) { showError('history-error', error); }
     }
 
@@ -476,12 +547,34 @@
             renderQuestions();
             renderProducts();
             $('gift-prompt').placeholder = 'Kể thêm về họ, hoặc bắt đầu một món quà mới…';
+            drawer?.close();
             app.scrollTo($('conversation-shell'));
         } catch (error) { showError('history-error', error); }
         finally { busy(false); }
     }
 
-    refreshHistory();
+    if (signedIn) {
+        try {
+            const raw = sessionStorage.getItem(draftKey);
+            sessionStorage.removeItem(draftKey);
+            const draft = raw ? JSON.parse(raw) : null;
+            if (isCustomer && draft && Date.now() - draft.at < 15 * 60 * 1000) {
+                const input = draft.input;
+                if (input.mode === 'guide' && input.guide) {
+                    switchTab('guide');
+                    for (const name of ['recipient','age','occasion','budget']) $(name).value = input.guide[name] || '';
+                    $('more-about').value = input.guide.details || '';
+                } else {
+                    switchTab('describe');
+                    $('gift-prompt').value = input.prompt || '';
+                }
+                app.toast('Đã khôi phục mô tả. Bạn có thể gửi khi sẵn sàng.');
+            }
+        } catch { /* Không ảnh hưởng ứng dụng nếu nháp không khả dụng. */ }
+    }
+    if (location.hash === '#chat-history') openDrawer();
+    else refreshHistory();
+    window.addEventListener('hashchange', () => { if (location.hash === '#chat-history') openDrawer(); });
     refreshBalance();
 
     // Popup còn lại (Pricing)
