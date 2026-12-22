@@ -16,6 +16,7 @@ Database sử dụng SQLite, không cần cài SQL Server hay tạo database th�
 ```bash
 git clone https://github.com/minhbach14/GifterAI_Project.git
 cd GifterAI_Project
+cd Gifter.Mvc
 ```
 
 Mở Terminal tại thư mục chứa `Gifter.Mvc.csproj` (chạy `cd Gifter.Mvc` nếu dự án nằm trong thư mục con). Nếu repository ở chế độ private, cần được cấp quyền truy cập trước.
