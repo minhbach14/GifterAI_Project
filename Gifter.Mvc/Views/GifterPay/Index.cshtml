@@ -1,0 +1,59 @@
+@model Gifter.Mvc.ViewModels.Payment.GifterPayViewModel
+@{
+    ViewData["Title"] = "GifterPay";
+    var credits = Model.Order.Items.Sum(i => (long)i.CreditsPerPackage * i.Quantity);
+    var expiry = DateTimeOffset.FromUnixTimeSeconds(Model.Request.ExpiresAt).ToOffset(TimeSpan.FromHours(7));
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/gifter-payment.css" asp-append-version="true" />
+}
+<main class="gifterpay-page" id="main-content">
+    <div class="gifterpay-shell">
+        <section class="gifterpay-card">
+            <div class="gifterpay-top"><strong class="gifterpay-brand">gifter<span>pay.</span></strong><span class="gifterpay-badge">Sandbox</span></div>
+            <h1>Thanh toán đơn hàng</h1>
+            <p class="gifterpay-muted">Môi trường kiểm thử · Không sử dụng tiền thật</p>
+            <div class="gifterpay-amount"><small>Tổng thanh toán</small><strong>@Model.Order.Total.ToString("N0") ₫</strong></div>
+            <dl class="gifterpay-details">
+                <dt>Mã đơn hàng</dt><dd class="gifterpay-code">@Model.Order.Code</dd>
+                <dt>Lượt AI</dt><dd>@credits.ToString("N0") lượt</dd>
+                <dt>Hiệu lực đến</dt><dd>@expiry.ToString("HH:mm dd/MM/yyyy") (GMT+7)</dd>
+            </dl>
+            <details class="gifterpay-items">
+                <summary>Chi tiết gói AI</summary>
+                @foreach(var item in Model.Order.Items)
+                {
+                    <div><span>@item.PackageName x @item.Quantity</span><strong>@item.LineTotal.ToString("N0") ₫</strong></div>
+                }
+            </details>
+        </section>
+        <section class="gifterpay-card">
+            <h2>Chọn kết quả kiểm thử</h2>
+            <p class="gifterpay-muted">Mô phỏng phản hồi của cổng thanh toán.</p>
+            <form asp-controller="GifterPay" asp-action="Confirm" method="post" class="gifterpay-form">
+                <input asp-for="Request.MerchantId" type="hidden" />
+                <input asp-for="Request.OrderId" type="hidden" />
+                <input asp-for="Request.TransactionRef" type="hidden" />
+                <input asp-for="Request.Amount" type="hidden" />
+                <input asp-for="Request.Currency" type="hidden" />
+                <input asp-for="Request.ExpiresAt" type="hidden" />
+                <input asp-for="Request.Signature" type="hidden" />
+                <label class="gifterpay-choice">
+                    <input type="radio" name="outcome" value="SUCCESS" checked required />
+                    <span><strong>Thanh toán thành công</strong><small>Hoàn tất đơn và cấp lượt AI.</small></span>
+                </label>
+                <label class="gifterpay-choice">
+                    <input type="radio" name="outcome" value="FAILED" required />
+                    <span><strong>Thanh toán thất bại</strong><small>Không cấp lượt AI; có thể thử lại.</small></span>
+                </label>
+                <label class="gifterpay-choice">
+                    <input type="radio" name="outcome" value="CANCELLED" required />
+                    <span><strong>Hủy giao dịch</strong><small>Kết thúc lần thanh toán này.</small></span>
+                </label>
+                <button class="button button-primary gifterpay-confirm" type="submit">Xác nhận thanh toán kiểm thử</button>
+            </form>
+            <p class="gifterpay-security">HMAC-SHA256 · Xác minh dữ liệu giao dịch trên máy chủ</p>
+            <a asp-controller="Payment" asp-action="Result" asp-route-orderId="@Model.Order.Id">Quay lại đơn hàng</a>
+        </section>
+    </div>
+</main>

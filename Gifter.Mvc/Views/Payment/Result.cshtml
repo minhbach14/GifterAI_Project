@@ -1,14 +1,17 @@
 @model Gifter.Mvc.Models.Order
 @using Gifter.Mvc.Models
 @{
-    ViewData["Title"] = "Thanh toán";
+    ViewData["Title"] = "Kết quả thanh toán";
     var attempts = (List<PaymentTransaction>)ViewBag.Attempts;
-    var waiting = attempts.Any(p => p.Status is TransactionStatus.Pending or TransactionStatus.Review or TransactionStatus.DuplicatePaid);
+    bool enabled = ViewBag.PaymentEnabled == true;
+    var blocked = attempts.Any(p => p.Status is TransactionStatus.Review or TransactionStatus.DuplicatePaid ||
+        (p.Status == TransactionStatus.Pending && !(p.MerchantCode == "GIFTERPAY" && p.Reference.StartsWith("GP"))));
+    var pending = attempts.Any(p => p.Status == TransactionStatus.Pending);
 }
 <main class="account-page" id="main-content">
     <section class="account-card account-single">
-        <h1>@(Model.PaymentStatus == PaymentStatus.Paid ? "Thanh toán thành công" : Model.Status == OrderStatus.Cancelled ? "Đơn đã hủy" : waiting ? "Đang xác minh thanh toán" : "Chưa thanh toán")</h1>
-        <p>VNPAY Sandbox · Không sử dụng tiền thật</p>
+        <h1>@(Model.PaymentStatus == PaymentStatus.Paid ? "Thanh toán thành công" : Model.Status == OrderStatus.Cancelled ? "Đơn đã hủy" : "Chưa thanh toán")</h1>
+        <p>GifterPay Sandbox · Không sử dụng tiền thật</p>
         @if (TempData["PaymentMessage"] is string message) { <p role="status">@message</p> }
         <dl class="account-details">
             <dt>Mã đơn</dt><dd>@Model.Code</dd>
@@ -16,21 +19,25 @@
             <dt>Trạng thái đơn</dt><dd>@Model.Status</dd>
         </dl>
         @if (Model.PaymentStatus == PaymentStatus.Paid) { <p>Lượt AI đã được cấp theo các gói trong đơn.</p> }
-        else if (waiting) { <p>Không thanh toán lại khi giao dịch đang chờ xác minh. Hãy làm mới hoặc liên hệ Admin để đối soát.</p> }
+        else if (blocked) { <p>Giao dịch cũ cần đối soát. Liên hệ Admin; không tự chuyển sang Paid.</p> }
         @if (attempts.Count > 0)
         {
             <h2>Lịch sử giao dịch</h2>
             @foreach (var p in attempts)
             {
-                <p>@p.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm") · @(p.Status switch { TransactionStatus.Pending => "Chờ xác minh", TransactionStatus.Succeeded => "Thành công", TransactionStatus.Failed => "Thất bại", TransactionStatus.Cancelled => "Đã hủy giao dịch", _ => "Cần đối soát" })</p>
+                <p>@p.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm") · @(p.Status switch { TransactionStatus.Pending => "Chờ thanh toán", TransactionStatus.Succeeded => "Thành công", TransactionStatus.Failed => "Thất bại", TransactionStatus.Cancelled => "Đã hủy / hết hạn", _ => "Cần đối soát" })</p>
             }
         }
-        @if (Model.Status == OrderStatus.Pending && Model.PaymentStatus == PaymentStatus.Unpaid && !waiting && Model.PaymentEnvironment == PaymentEnvironment.Sandbox)
+        @if (Model.Status == OrderStatus.Pending && Model.PaymentStatus == PaymentStatus.Unpaid && !blocked && Model.PaymentEnvironment == PaymentEnvironment.Sandbox)
         {
-            <form asp-controller="Payment" asp-action="Start" method="post">
-                <input type="hidden" name="orderId" value="@Model.Id" />
-                <button class="button button-primary" type="submit">Thanh toán bằng VNPAY Sandbox</button>
-            </form>
+            if (enabled)
+            {
+                <form asp-controller="Payment" asp-action="Start" method="post">
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <button class="button button-primary" type="submit">@(pending ? "Tiếp tục thanh toán GifterPay" : "Thanh toán bằng GifterPay")</button>
+                </form>
+            }
+            else { <p>GifterPay chưa được bật hoặc chưa cấu hình khóa bí mật trong Development.</p> }
         }
         <p><a asp-action="Result" asp-route-orderId="@Model.Id">Làm mới trạng thái</a> · <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id">Chi tiết đơn</a> · <a asp-controller="Orders" asp-action="Usage">Lượt AI</a></p>
     </section>

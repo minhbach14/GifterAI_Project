@@ -1,13 +1,12 @@
 using Gifter.Mvc.Data;
 using Gifter.Mvc.Models;
-using Gifter.Mvc.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gifter.Mvc.Areas.Admin.Controllers;
 
 [AutoValidateAntiforgeryToken]
-public sealed class PaymentsController(GifterContext db, VnPayPaymentService payments) : AdminBaseController
+public sealed class PaymentsController(GifterContext db) : AdminBaseController
 {
     [HttpGet]
     public async Task<IActionResult> Index(int? orderId, TransactionStatus? status, int page = 1, CancellationToken ct = default)
@@ -19,12 +18,6 @@ public sealed class PaymentsController(GifterContext db, VnPayPaymentService pay
         var rows = await q.OrderByDescending(p => p.Id).Skip((page - 1) * 20).Take(21).ToListAsync(ct);
         ViewBag.Page = page; ViewBag.HasNext = rows.Count > 20; ViewBag.OrderId = orderId; ViewBag.Status = status;
         return View(rows.Take(20).ToList());
-    }
-    [HttpPost]
-    public async Task<IActionResult> Reconcile(int id, CancellationToken ct)
-    {
-        TempData["PaymentMessage"] = await payments.ReconcileAsync(id, HttpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "127.0.0.1", ct);
-        return RedirectToAction(nameof(Index));
     }
     [HttpGet]
     public async Task<IActionResult> Dashboard(int days = 30, CancellationToken ct = default)

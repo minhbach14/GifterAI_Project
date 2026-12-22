@@ -15,7 +15,7 @@
     }</tbody>
 </table>
 <p><strong>Tổng: @Model.Total.ToString("N0") ₫</strong></p>
-<p><a class="btn btn-outline-primary" asp-controller="Payments" asp-action="Index" asp-route-orderId="@Model.Id">Giao dịch VNPAY</a></p>
+<p><a class="btn btn-outline-primary" asp-controller="Payments" asp-action="Index" asp-route-orderId="@Model.Id">Giao dịch Sandbox</a></p>
 @if (Model.Status == OrderStatus.Pending && Model.PaymentStatus == PaymentStatus.Unpaid)
 {
     <form asp-action="Cancel" method="post" class="d-inline">

@@ -12,7 +12,7 @@ namespace Gifter.Mvc.Controllers;
 [Authorize(Roles = Roles.Customer)]
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class CheckoutController(GifterContext db, AiCartService cart, OrderService orders, VnPayPaymentService payments) : Controller
+public sealed class CheckoutController(GifterContext db, AiCartService cart, OrderService orders, GifterPayService payments) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -46,9 +46,8 @@ public sealed class CheckoutController(GifterContext db, AiCartService cart, Ord
             return View(vm);
         }
         if (!result.IsReplay) cart.Clear(id);
-        var payment = await payments.StartAsync(id, result.Order.Id,
-            HttpContext.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "127.0.0.1", ct);
-        if (payment.Url is not null) return Redirect(payment.Url);
+        var payment = await payments.StartAsync(id, result.Order.Id, ct);
+        if (payment.Request is not null) return RedirectToAction("Index", "GifterPay", payment.Request);
         TempData["PaymentMessage"] = payment.Error;
         return RedirectToAction("Result", "Payment", new { orderId = result.Order.Id });
     }

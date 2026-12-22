@@ -2,11 +2,10 @@
 @model Gifter.Mvc.ViewModels.PaymentDashboard
 @{
     ViewData["Title"] = "Doanh thu Sandbox";
-    var maximum = Math.Max(1L, Model.Daily.Max(x => x.Revenue));
     var resolved = Model.Attempts.GetValueOrDefault(TransactionStatus.Succeeded) + Model.Attempts.GetValueOrDefault(TransactionStatus.Failed) + Model.Attempts.GetValueOrDefault(TransactionStatus.Cancelled) + Model.Attempts.GetValueOrDefault(TransactionStatus.DuplicatePaid);
 }
 <h1>Doanh thu & giao dịch Sandbox</h1>
-<div class="alert alert-warning">Dữ liệu kiểm thử, không phải doanh thu thực tế. Thời gian GMT+7.</div>
+<div class="alert alert-warning">Dữ liệu kiểm thử GifterPay và lịch sử Sandbox (nếu có), không phải doanh thu thực tế. Thời gian GMT+7.</div>
 <nav class="mb-3">
     @foreach (var d in new[] { 7, 30, 90 }) { <a class="btn @(Model.Days == d ? "btn-primary" : "btn-outline-primary")" asp-action="Dashboard" asp-route-days="@d">@d ngày</a> }
     <a class="btn btn-outline-secondary" asp-action="Index">Danh sách giao dịch</a>
@@ -20,14 +19,59 @@
     <div class="stat-card"><div class="stat-label">Tỷ lệ đơn đã tạo được thanh toán</div><div class="stat-value">@(Model.CreatedOrders == 0 ? "—" : ((decimal)Model.ConvertedOrders / Model.CreatedOrders).ToString("P1"))</div><small>@Model.ConvertedOrders / @Model.CreatedOrders đơn tạo trong kỳ</small></div>
 </div>
 <h2>Doanh thu theo ngày</h2>
-@foreach (var d in Model.Daily)
-{
-    <div class="d-flex align-items-center gap-2 mb-1">
-        <span style="min-width:85px">@d.Date.ToString("dd/MM/yyyy")</span>
-        <progress max="@maximum" value="@d.Revenue" style="width:45%" aria-label="Doanh thu @d.Date.ToString("dd/MM")"></progress>
-        <span>@d.Revenue.ToString("N0") ₫</span>
+
+<!-- DOANH THU THEO NGÀY -->
+<div class="revenue-chart-card">
+
+    <div class="revenue-chart-header">
+        <h2>Doanh thu theo ngày</h2>
+        <p>Theo dõi biến động doanh thu trong kỳ</p>
     </div>
-}
+
+    <div class="revenue-chart-container">
+        <canvas id="dailyRevenueChart"
+                role="img"
+                aria-label="Biểu đồ doanh thu theo ngày">
+        </canvas>
+    </div>
+
+</div>
+
+<style>
+    .revenue-chart-card {background: #ffffff; border: 1px solid #e5e7eb; border-radius: 20px; padding: 28px; margin: 28px 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.025);}
+    .revenue-chart-header h2 {font-size: 24px; font-weight: 700; margin: 0 0 8px; color: #20202e;}
+    .revenue-chart-header p {color: #777782; font-size: 14px; margin-bottom: 28px;}
+    .revenue-chart-container {position: relative; width: 100%; height: 340px;}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js">
+</script>
+<script>
+    (() => {
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Daily.Select(x => x.Date.ToString("dd/MM/yyyy"))));
+        const revenues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Daily.Select(x => x.Revenue)));
+        const canvas = document.getElementById('dailyRevenueChart');
+        if (!canvas || typeof Chart === 'undefined') {
+            return;
+        }
+
+        const ctx = canvas.getContext('2d');
+
+        // Màu gradient dưới đường biểu đồ
+        const gradient = ctx.createLinearGradient(0, 0, 0, 340);
+        gradient.addColorStop(0, 'rgba(99, 71, 231, 0.22)');
+        gradient.addColorStop(1, 'rgba(99, 71, 231, 0.01)');
+        const currencyFormatter = new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'});
+        new Chart(ctx, {
+            type: 'line', data: {labels: labels, datasets: [{label: 'Doanh thu', data: revenues, borderColor: '#6347E7', backgroundColor: gradient, borderWidth: 3, fill: true, tension: 0, pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: '#6347E7', pointBorderColor: '#ffffff', pointBorderWidth: 2}]},
+            options: {responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, plugins: {legend: {display: false}, tooltip: {backgroundColor: '#20202e', padding: 12, callbacks: { 
+                label: function (context) {
+                    return 'Doanh thu: ' + currencyFormatter.format(context.parsed.y);
+                }
+            }}}, scales: {x: {grid: {display: false}, ticks: {color: '#777782', autoSkip: true, maxTicksLimit: 10, maxRotation: 0}}, y: {beginAtZero: true, grid: {color: '#eeeeF2'}, ticks: {color: '#777782', maxTicksLimit: 6, callback: function (value) {return currencyFormatter.format(value);}}}}}});
+    })();
+</script>
+
 <h2>Doanh thu theo gói</h2>
 <table class="table"><thead><tr><th>Gói lúc mua</th><th>Số lượng</th><th>Lượt AI</th><th>Doanh thu</th></tr></thead>
 <tbody>@foreach (var p in Model.Packages) { <tr><td>@p.Name</td><td>@p.Quantity</td><td>@p.Credits</td><td>@p.Revenue.ToString("N0") ₫</td></tr> }</tbody></table>
