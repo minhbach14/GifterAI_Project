@@ -29,6 +29,14 @@
                 <div><p class="gp-overline">CHỌN THEO NHU CẦU</p><h2>Gói AI dành cho bạn</h2></div>
                 <p class="gp-credit-note"><span aria-hidden="true">✦</span> Giá theo gói · So sánh theo lượt AI</p>
             </div>
+            @if (TempData["CartError"] is string cartError)
+            {
+                <p class="cart-feedback cart-feedback-error" role="alert">@cartError</p>
+            }
+            @if (TempData["CartSuccess"] is string cartSuccess)
+            {
+                <p class="cart-feedback cart-feedback-success" role="status">@cartSuccess</p>
+            }
             @if (packages.Count == 0)
             {
                 <div class="gp-empty"><h3>Gói AI đang được chuẩn bị</h3><p>Hiện chưa có gói dịch vụ được công bố. Bạn vẫn có thể khám phá trợ lý quà tặng.</p><a class="gp-btn gp-btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Về trang tìm quà</a></div>
@@ -49,20 +57,20 @@
                             <div class="gp-credit"><span class="gp-credit-number">@item.Credits.ToString("N0", culture)</span> lượt AI</div>
                             @if (unitPrice != null && item.Price > 0) { <p class="gp-unit">Khoảng @unitPrice / lượt</p> } else { <p class="gp-unit">&nbsp;</p> }
                             <p class="gp-unit">@(item.DurationDays is int days ? $"{days} ngày từ khi kích hoạt" : "Không giới hạn theo ngày")</p>
-                            @if (item.Price > 0 && User.IsInRole(Roles.Customer))
+                            @if (item.Price > 0 && item.Credits > 0 && User.IsInRole(Roles.Customer))
                             {
-                                <form asp-area="" asp-controller="Cart" asp-action="Add" method="post">
+                                <form asp-area="" asp-controller="Cart" asp-action="Add" method="post" class="js-add-to-cart">
                                     <input type="hidden" name="packageId" value="@item.Id" />
                                     <button type="submit" class="gp-btn gp-btn-primary gp-plan-cta">Thêm vào giỏ</button>
                                 </form>
                             }
-                            else if (User.Identity?.IsAuthenticated != true)
+                            else if (item.Price > 0 && item.Credits > 0 && User.Identity?.IsAuthenticated != true)
                             {
                                 <a class="gp-btn gp-btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Index", "Pricing")">Đăng nhập để chọn gói</a>
                             }
                             else
                             {
-                                <span class="gp-btn gp-btn-outline">@(item.Price == 0 ? "Chưa mở cấp lượt miễn phí" : "Chỉ khách hàng được mua")</span>
+                                <span class="gp-btn gp-btn-outline">@(item.Price == 0 ? "Chưa mở cấp lượt miễn phí" : item.Credits <= 0 ? "Gói chưa khả dụng" : "Chỉ khách hàng được mua")</span>
                             }
                             <div class="gp-plan-features"><p>Tính năng của Gifter AI</p><ul><li>Gợi ý quà theo người nhận</li><li>Cá nhân hóa theo sở thích và dịp tặng</li><li>Đề xuất theo ngân sách</li><li>Khám phá sản phẩm từ các sàn</li></ul></div>
                         </article>
@@ -91,4 +99,12 @@
     </div>
 </section>
 <section class="gp-wrap gp-bottom-wrap"><div class="gp-bottom"><div><p class="gp-overline">BẮT ĐẦU TỪ MỘT Ý TƯỞNG</p><h2>Bạn đang tìm quà cho ai?</h2><p>Khám phá trợ lý Gifter trước khi quyết định chọn gói.</p></div><a class="gp-btn gp-btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Bắt đầu tìm quà</a></div></section>
-
+<div id="cart-toast" class="cart-toast" hidden>
+    <div class="cart-toast-icon" aria-hidden="true">✓</div>
+    <div class="cart-toast-content">
+        <strong id="cart-toast-title">Đã thêm vào giỏ hàng</strong>
+        <p id="cart-toast-message" role="status"></p>
+        <a asp-area="" asp-controller="Cart" asp-action="Index">Xem giỏ hàng</a>
+    </div>
+    <button type="button" class="cart-toast-close" aria-label="Đóng thông báo">x</button>
+</div>

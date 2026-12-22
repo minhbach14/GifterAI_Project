@@ -39,19 +39,10 @@ public sealed class OrdersController(GifterContext db, OrderService orders) : Ad
         return order is null ? NotFound() : View(order);
     }
     [HttpPost]
-    public async Task<IActionResult> ConfirmDemoPayment(int id, CancellationToken ct)
-    {
-        var success = await orders.ConfirmDemoPaymentAsync(id, ct);
-        TempData[success ? "Success" : "Error"] = success
-            ? "Đã xác nhận thanh toán mô phỏng và cấp lượt AI."
-            : "Đơn không còn chờ thanh toán hoặc chế độ demo chưa được bật.";
-        return RedirectToAction(nameof(Details), new { id });
-    }
-    [HttpPost]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)
     {
         var success = await orders.CancelAsync(id, ct);
-        TempData[success ? "Success" : "Error"] = success ? "Đã hủy đơn." : "Chỉ hủy được đơn chưa thanh toán.";
+        TempData[success ? "Success" : "Error"] = success ? "Đã hủy đơn." : "Chỉ hủy đơn chưa thanh toán và không có giao dịch đang chờ hoặc cần đối soát.";
         return RedirectToAction(nameof(Details), new { id });
     }
 }

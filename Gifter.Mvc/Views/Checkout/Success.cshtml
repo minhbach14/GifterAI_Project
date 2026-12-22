@@ -11,6 +11,7 @@
             <dt>Trạng thái</dt><dd>@(Model.PaymentStatus == PaymentStatus.Paid ? "Đã thanh toán" : "Chưa thanh toán")</dd>
         </dl>
         <p>Quyền AI chưa được cấp nếu đơn chưa được xác nhận thanh toán.</p>
+        <p><a asp-controller="Payment" asp-action="Result" asp-route-orderId="@Model.Id">Thanh toán / trạng thái giao dịch</a></p>
         <a class="button button-primary" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id">Xem chi tiết đơn</a>
     </section>
 </main>

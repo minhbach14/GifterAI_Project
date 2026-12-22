@@ -1,43 +1,96 @@
 ﻿@model List<CartLine>
+@using System.Globalization
 @{
-    ViewData["Title"] = "Giỏ gói AI";
+    ViewData["Title"] = "Giỏ hàng";
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+    string Money(long amount) => amount.ToString("N0", culture) + " ₫";
+    var quantity = Model.Sum(l => l.Quantity);
+    var available = Model.All(l => l.IsAvailable);
 }
-<main class="account-page" id="main-content">
-    <section class="account-card gifter-wide-card">
-        <h1>Giỏ gói AI</h1>
+<main class="account-page cart-page" id="main-content">
+    <div class="cart-shell">
+        <div class="cart-heading">
+            <div>
+                <h1>Giỏ hàng</h1>
+                <p>@quantity gói AI đã chọn</p>
+            </div>
+            <a class="button button-outline" asp-controller="Pricing" asp-action="Index">Tiếp tục chọn gói</a>
+        </div>
+        @if (TempData["CartSuccess"] is string success)
+        {
+            <p class="cart-feedback cart-feedback-success" role="status">@success</p>
+        }
+        @if (TempData["CartError"] is string error)
+        {
+            <p class="cart-feedback cart-feedback-error" role="alert">@error</p>
+        }
         @if (Model.Count == 0)
         {
-            <p>Giỏ hàng đang trống.</p>
+            <section class="account-card cart-empty">
+                <h2>Giỏ hàng đang trống</h2>
+                <p>Chọn gói lượt AI phù hợp để bắt đầu.</p>
+                <a class="button" asp-controller="Pricing" asp-action="Index">Khám phá gói AI</a>
+            </section>
         }
         else
         {
-            <div class="gifter-table-wrap"><table class="gifter-table">
-                <thead><tr><th>Gói</th><th>Đơn giá</th><th>Số lượt/gói</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
-                <tbody>
-                @foreach (var line in Model)
-                {
-                    <tr>
-                        <td>@line.Name @if (!line.IsAvailable) { <small> (Không khả dụng)</small> }</td>
-                        <td>@line.Price.ToString("N0") ₫</td>
-                        <td>@line.Credits · @(line.DurationDays is int days ? $"{days} ngày" : "Không hạn ngày")</td>
-                        <td>
-                            <form method="post" asp-action="Update" class="gifter-inline-form">
-                                <input type="hidden" name="packageId" value="@line.PackageId" />
-                                <input aria-label="Số lượng (0 để xóa)" name="quantity" type="number" min="0" max="10" value="@line.Quantity" />
-                                <button class="button button-outline" type="submit">Cập nhật</button>
-                            </form>
-                        </td>
-                        <td>@line.Total.ToString("N0") ₫</td>
-                    </tr>
-                }
-                </tbody>
-            </table></div>
-            <p><strong>Tạm tính: @Model.Sum(l => l.Total).ToString("N0") ₫</strong></p>
-            @if (Model.All(l => l.IsAvailable))
-            {
-                <a class="button button-primary" asp-controller="Checkout" asp-action="Index">Tiếp tục đặt hàng</a>
-            }
+            <div class="cart-grid">
+                <section class="account-card cart-items" aria-label="Danh sách gói AI">
+                    @foreach (var line in Model)
+                    {
+                        <article class="cart-item">
+                            <div class="cart-item-info">
+                                <h2>@line.Name</h2>
+                                <p>@line.Credits.ToString("N0", culture) lượt AI/gói · @(line.DurationDays is int days ? $"{days} ngày" : "Không giới hạn theo ngày")</p>
+                                @if (line.IsAvailable)
+                                {
+                                    <p>Đơn giá: @Money(line.Price)</p>
+                                }
+                                else
+                                {
+                                    <p class="cart-unavailable">Gói không còn khả dụng. Vui lòng xóa để tiếp tục.</p>
+                                }
+                            </div>
+                            <div class="cart-item-controls">
+                                @if (line.IsAvailable)
+                                {
+                                    <form method="post" asp-action="Update" class="cart-quantity">
+                                        <input type="hidden" name="packageId" value="@line.PackageId" />
+                                        <label for="quantity-@line.PackageId">Số lượng</label>
+                                        <input id="quantity-@line.PackageId" name="quantity" type="number" min="1" max="10" step="1" required value="@line.Quantity" />
+                                        <button class="button button-outline button-small" type="submit">Cập nhật</button>
+                                    </form>
+                                    <strong>@Money(line.Total)</strong>
+                                }
+                                <form method="post" asp-action="Remove">
+                                    <input type="hidden" name="packageId" value="@line.PackageId" />
+                                    <button class="cart-remove" type="submit" aria-label="Xóa @line.Name khỏi giỏ">Xóa</button>
+                                </form>
+                            </div>
+                        </article>
+                    }
+                    <form method="post" asp-action="Clear">
+                        <button type="submit" class="button button-outline">Xóa toàn bộ giỏ</button>
+                    </form>
+                </section>
+                <aside class="account-card cart-summary">
+                    <h2>Tóm tắt đơn hàng</h2>
+                    <dl>
+                        <div><dt>Số lượng gói</dt><dd>@quantity</dd></div>
+                        <div><dt>Tổng lượt AI</dt><dd>@Model.Where(l => l.IsAvailable).Sum(l => (long)l.Credits * l.Quantity).ToString("N0", culture)</dd></div>
+                        <div class="cart-total"><dt>Tạm tính</dt><dd>@Money(Model.Where(l => l.IsAvailable).Sum(l => l.Total))</dd></div>
+                    </dl>
+                    @if (available)
+                    {
+                        <a class="button cart-checkout" asp-controller="Checkout" asp-action="Index">Tiếp tục đặt hàng</a>
+                    }
+                    else
+                    {
+                        <p class="cart-unavailable" role="alert">Tạm tính chỉ gồm các gói khả dụng. Hãy xóa gói không khả dụng để đặt hàng.</p>
+                    }
+                    <p class="cart-note">Lượt AI chỉ được cấp sau khi thanh toán được xác nhận.</p>
+                </aside>
+            </div>
         }
-        <a class="button button-outline" asp-controller="Pricing" asp-action="Index">Xem gói AI</a>
-    </section>
+    </div>
 </main>

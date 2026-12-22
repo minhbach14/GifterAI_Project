@@ -1,0 +1,36 @@
+@using Gifter.Mvc.Models
+@model Gifter.Mvc.ViewModels.PaymentDashboard
+@{
+    ViewData["Title"] = "Doanh thu Sandbox";
+    var maximum = Math.Max(1L, Model.Daily.Max(x => x.Revenue));
+    var resolved = Model.Attempts.GetValueOrDefault(TransactionStatus.Succeeded) + Model.Attempts.GetValueOrDefault(TransactionStatus.Failed) + Model.Attempts.GetValueOrDefault(TransactionStatus.Cancelled) + Model.Attempts.GetValueOrDefault(TransactionStatus.DuplicatePaid);
+}
+<h1>Doanh thu & giao dịch Sandbox</h1>
+<div class="alert alert-warning">Dữ liệu kiểm thử, không phải doanh thu thực tế. Thời gian GMT+7.</div>
+<nav class="mb-3">
+    @foreach (var d in new[] { 7, 30, 90 }) { <a class="btn @(Model.Days == d ? "btn-primary" : "btn-outline-primary")" asp-action="Dashboard" asp-route-days="@d">@d ngày</a> }
+    <a class="btn btn-outline-secondary" asp-action="Index">Danh sách giao dịch</a>
+</nav>
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Doanh thu mô phỏng</div><div class="stat-value">@Model.Revenue.ToString("N0") ₫</div></div>
+    <div class="stat-card"><div class="stat-label">Đơn đã thanh toán</div><div class="stat-value">@Model.PaidOrders</div></div>
+    <div class="stat-card"><div class="stat-label">Khách trả tiền</div><div class="stat-value">@Model.Customers</div></div>
+    <div class="stat-card"><div class="stat-label">Lượt AI đã bán</div><div class="stat-value">@Model.Credits.ToString("N0")</div></div>
+    <div class="stat-card"><div class="stat-label">Giá trị đơn trung bình</div><div class="stat-value">@(Model.PaidOrders == 0 ? "—" : ((decimal)Model.Revenue / Model.PaidOrders).ToString("N0") + " ₫")</div></div>
+    <div class="stat-card"><div class="stat-label">Tỷ lệ đơn đã tạo được thanh toán</div><div class="stat-value">@(Model.CreatedOrders == 0 ? "—" : ((decimal)Model.ConvertedOrders / Model.CreatedOrders).ToString("P1"))</div><small>@Model.ConvertedOrders / @Model.CreatedOrders đơn tạo trong kỳ</small></div>
+</div>
+<h2>Doanh thu theo ngày</h2>
+@foreach (var d in Model.Daily)
+{
+    <div class="d-flex align-items-center gap-2 mb-1">
+        <span style="min-width:85px">@d.Date.ToString("dd/MM/yyyy")</span>
+        <progress max="@maximum" value="@d.Revenue" style="width:45%" aria-label="Doanh thu @d.Date.ToString("dd/MM")"></progress>
+        <span>@d.Revenue.ToString("N0") ₫</span>
+    </div>
+}
+<h2>Doanh thu theo gói</h2>
+<table class="table"><thead><tr><th>Gói lúc mua</th><th>Số lượng</th><th>Lượt AI</th><th>Doanh thu</th></tr></thead>
+<tbody>@foreach (var p in Model.Packages) { <tr><td>@p.Name</td><td>@p.Quantity</td><td>@p.Credits</td><td>@p.Revenue.ToString("N0") ₫</td></tr> }</tbody></table>
+<h2>Giao dịch tạo trong kỳ</h2>
+<ul>@foreach (var s in Enum.GetValues<TransactionStatus>()) { <li>@s: @Model.Attempts.GetValueOrDefault(s)</li> }</ul>
+<p>Tỷ lệ giao dịch đã xử lý được cấp lượt: @(resolved == 0 ? "—" : ((decimal)Model.Attempts.GetValueOrDefault(TransactionStatus.Succeeded) / resolved).ToString("P1"))</p>

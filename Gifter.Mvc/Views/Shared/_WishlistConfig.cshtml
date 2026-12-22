@@ -1,0 +1,8 @@
+<div hidden data-wishlist-config
+     data-customer="@(User.IsInRole(Roles.Customer) ? "true" : "false")"
+     data-signed-in="@(User.Identity?.IsAuthenticated == true ? "true" : "false")"
+     data-state-url="@Url.Action("State", "Wishlist", new { area = "" })"
+     data-set-url="@Url.Action("Set", "Wishlist", new { area = "" })"
+     data-clear-url="@Url.Action("Clear", "Wishlist", new { area = "" })"
+     data-login-url="@Url.Action("Login", "Account", new { area = "" })"></div>
+<div id="wishlist-toast" class="toast" role="status" hidden></div>

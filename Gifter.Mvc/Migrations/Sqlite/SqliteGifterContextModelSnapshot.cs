@@ -390,6 +390,9 @@ namespace Gifter.Mvc.Migrations.Sqlite
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("PaymentEnvironment")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("PaymentStatus")
                         .HasColumnType("INTEGER");
 
@@ -406,6 +409,8 @@ namespace Gifter.Mvc.Migrations.Sqlite
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("PaymentEnvironment", "PaidAt");
 
                     b.HasIndex("UserId", "CheckoutToken")
                         .IsUnique();
@@ -449,6 +454,78 @@ namespace Gifter.Mvc.Migrations.Sqlite
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("Gifter.Mvc.Models.PaymentTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BankCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GatewayCreatedDate")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GatewayStatus")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("GatewayTransactionId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MerchantCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ResponseCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("GatewayTransactionId")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasFilter("[Status] = 0");
+
+                    b.HasIndex("Reference")
+                        .IsUnique();
+
+                    b.ToTable("PaymentTransactions", t =>
+                        {
+                            t.HasCheckConstraint("CK_PaymentTransactions_Amount", "[Amount] > 0");
+                        });
                 });
 
             modelBuilder.Entity("Gifter.Mvc.Models.UserAiEntitlement", b =>
@@ -569,6 +646,17 @@ namespace Gifter.Mvc.Migrations.Sqlite
                         .IsRequired();
 
                     b.Navigation("AiPackage");
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Gifter.Mvc.Models.PaymentTransaction", b =>
+                {
+                    b.HasOne("Gifter.Mvc.Models.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Order");
                 });

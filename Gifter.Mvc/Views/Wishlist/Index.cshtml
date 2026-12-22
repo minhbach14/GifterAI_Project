@@ -1,0 +1,73 @@
+@model List<WishlistItem>
+@using System.Globalization
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Danh sách yêu thích";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/gift-explore.css" asp-append-version="true">
+}
+
+<main id="main-content" class="explore-page wishlist-page" data-wishlist-page>
+    <header class="wishlist-heading">
+        <div>
+            <h1>Danh sách yêu thích</h1>
+            <p data-wishlist-total>@Model.Count sản phẩm đã lưu</p>
+        </div>
+        <a class="button button-outline" asp-controller="Explore" asp-action="Index">Tiếp tục khám phá</a>
+    </header>
+    <div class="wishlist-toolbar" data-wishlist-toolbar hidden="@(Model.Count == 0)">
+        <label>Sàn thương mại điện tử
+            <select data-wishlist-filter>
+                <option value="">Tất cả</option>
+                <option>Tiki</option><option>Lazada</option><option>TikTok Shop</option>
+            </select>
+        </label>
+        <label>Sắp xếp
+            <select data-wishlist-sort>
+                <option value="newest">Mới lưu nhất</option>
+                <option value="asc">Giá thấp đến cao</option>
+                <option value="desc">Giá cao đến thấp</option>
+            </select>
+        </label>
+        <button type="button" class="wishlist-clear" data-wishlist-clear>Xóa tất cả</button>
+    </div>
+    <section class="explore-grid" data-wishlist-grid aria-label="Sản phẩm yêu thích">
+        @foreach (var item in Model)
+        {
+            var payload = JsonSerializer.Serialize(new { platform = item.Platform, name = item.Name, price = item.Price, url = item.Url, imageUrl = item.ImageUrl });
+            <article class="offer-card" data-wishlist-card data-platform="@item.Platform"
+                     data-price="@item.Price" data-date="@item.SavedAt.ToUnixTimeMilliseconds()">
+                <div class="offer-card-image">
+                    @if (item.ImageUrl is not null)
+                    {
+                        <img src="@item.ImageUrl" alt="" loading="lazy" referrerpolicy="no-referrer">
+                    }
+                    else { <span data-icon="gift" aria-hidden="true"></span> }
+                    <span class="offer-card-platform">@item.Platform</span>
+                    <button type="button" class="wishlist-heart" data-wishlist-offer="@payload"
+                            aria-pressed="true" aria-label="Bỏ lưu @item.Name" title="Bỏ lưu">
+                        <span data-icon="heart"></span>
+                    </button>
+                </div>
+                <div class="offer-card-body">
+                    <h3 title="@item.Name">@item.Name</h3>
+                    <p class="offer-card-details">Lưu ngày @item.SavedAt.ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy")</p>
+                    <p class="offer-card-price">@item.Price.ToString("N0", vi) đ</p>
+                    <a class="button offer-card-buy" href="@item.Url" target="_blank" rel="noopener noreferrer">Xem trên @item.Platform <span data-icon="external"></span></a>
+                </div>
+            </article>
+        }
+    </section>
+    <div class="explore-empty" data-wishlist-empty hidden="@(Model.Count != 0)">
+        <span class="wishlist-empty-icon" data-icon="heart"></span>
+        <h2>Chưa có sản phẩm yêu thích</h2>
+        <p>Lưu những món quà bạn quan tâm để dễ dàng tìm lại khi cần.</p>
+        <a class="button" asp-controller="Explore" asp-action="Index">Khám phá quà tặng</a>
+    </div>
+    <div class="explore-empty" data-wishlist-no-match hidden><p>Không có sản phẩm thuộc sàn này.</p></div>
+    <p class="explore-note" data-wishlist-note hidden="@(Model.Count == 0)">Giá tại thời điểm lưu, có thể thay đổi tại nơi bán. Danh sách lưu trong phiên trình duyệt.</p>
+</main>

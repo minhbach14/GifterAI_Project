@@ -25,7 +25,7 @@
             <p>Hình thức: thanh toán mô phỏng trong môi trường phát triển. Không chuyển tiền thật.</p>
             @if (Model.Lines.Count > 0 && Model.Lines.All(l => l.IsAvailable))
             {
-                <button class="button button-primary" type="submit">Tạo đơn hàng</button>
+                <button class="button button-primary" type="submit">Tạo đơn và thanh toán VNPAY</button>
             }
             <a asp-controller="Cart" asp-action="Index">Quay lại giỏ hàng</a>
         </form>

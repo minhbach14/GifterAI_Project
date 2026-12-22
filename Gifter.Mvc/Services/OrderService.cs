@@ -7,7 +7,7 @@ namespace Gifter.Mvc.Services;
 
 public sealed record PlaceOrderResult(Order? Order, string? Error, bool IsReplay = false);
 
-public sealed class OrderService(GifterContext db, IConfiguration config, IWebHostEnvironment env)
+public sealed class OrderService(GifterContext db)
 {
     public async Task<List<CartLine>> GetLinesAsync(Dictionary<int, int> cart, CancellationToken ct)
     {
@@ -45,6 +45,7 @@ public sealed class OrderService(GifterContext db, IConfiguration config, IWebHo
             Code = $"GF-{Guid.NewGuid():N}".ToUpperInvariant(),
             UserId = userId, CheckoutToken = vm.CheckoutToken,
             CustomerName = vm.CustomerName.Trim(), Email = vm.Email.Trim(),
+            PaymentEnvironment = PaymentEnvironment.Sandbox,
             CreatedAt = DateTime.UtcNow,
             Items = lines.Select(l => new OrderItem
             {
@@ -59,37 +60,14 @@ public sealed class OrderService(GifterContext db, IConfiguration config, IWebHo
         return new(order, null);
     }
 
-    // Chỉ dùng cho demo khi Admin đã xác minh thanh toán. Không phải webhook thật.
-    public async Task<bool> ConfirmDemoPaymentAsync(int orderId, CancellationToken ct)
-    {
-        if (!env.IsDevelopment() || !config.GetValue<bool>("Orders:AllowDemoConfirmation")) return false;
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var now = DateTime.UtcNow;
-        var changed = await db.Orders.Where(o => o.Id == orderId &&
-                o.Status == OrderStatus.Pending && o.PaymentStatus == PaymentStatus.Unpaid)
-            .ExecuteUpdateAsync(s => s.SetProperty(o => o.PaymentStatus, PaymentStatus.Paid)
-                .SetProperty(o => o.Status, OrderStatus.Completed)
-                .SetProperty(o => o.PaidAt, now), ct);
-        if (changed != 1) return false;
-        var order = await db.Orders.AsNoTracking().Include(o => o.Items)
-            .SingleAsync(o => o.Id == orderId, ct);
-        foreach (var item in order.Items)
-        {
-            var credits = checked(item.CreditsPerPackage * item.Quantity);
-            db.UserAiEntitlements.Add(new UserAiEntitlement
-            {
-                UserId = order.UserId, OrderItemId = item.Id,
-                TotalCredits = credits, RemainingCredits = credits,
-                ActivatedAt = now, ExpiresAt = item.DurationDays is int days ? now.AddDays(days) : null
-            });
-        }
-        await db.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
-        return true;
-    }
+    // Retained for compatibility; no manual credit or payment confirmation.
+    public Task<bool> ConfirmDemoPaymentAsync(int orderId, CancellationToken ct)
+        => Task.FromResult(false);
 
     public async Task<bool> CancelAsync(int id, CancellationToken ct)
         => await db.Orders.Where(o => o.Id == id && o.Status == OrderStatus.Pending &&
-                o.PaymentStatus == PaymentStatus.Unpaid)
+                o.PaymentStatus == PaymentStatus.Unpaid &&
+                !db.PaymentTransactions.Any(p => p.OrderId == o.Id &&
+                    (p.Status == TransactionStatus.Pending || p.Status == TransactionStatus.Review || p.Status == TransactionStatus.DuplicatePaid)))
             .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Cancelled), ct) == 1;
 }

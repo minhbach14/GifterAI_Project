@@ -1,8 +1,10 @@
-﻿@using Gifter.Mvc.Models
+@using Gifter.Mvc.Models
 
 <div class="auth-actions account-nav">
     @if (User.Identity?.IsAuthenticated == true)
     {
+        @await Component.InvokeAsync("WishlistSummary")
+        @await Component.InvokeAsync("CartSummary")
         <a class="account-nav-link account-nav-name" asp-area="" asp-controller="Account" asp-action="Index" title="@User.Identity.Name">@User.Identity.Name</a>
         @if (User.IsInRole(Roles.Admin))
         {

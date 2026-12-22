@@ -11,6 +11,7 @@ public abstract class GifterContext(DbContextOptions options) : DbContext(option
     public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<UserAiEntitlement> UserAiEntitlements => Set<UserAiEntitlement>();
     public DbSet<AiUsageLog> AiUsageLogs => Set<AiUsageLog>();
@@ -56,6 +57,15 @@ public abstract class GifterContext(DbContextOptions options) : DbContext(option
         orders.HasIndex(o => new { o.UserId, o.CheckoutToken }).IsUnique();
         orders.HasOne(o => o.User).WithMany().HasForeignKey(o => o.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+        var payments = modelBuilder.Entity<PaymentTransaction>();
+        payments.HasOne(p => p.Order).WithMany().HasForeignKey(p => p.OrderId).OnDelete(DeleteBehavior.Restrict);
+        payments.Property(p => p.Reference).HasMaxLength(32);
+        payments.HasIndex(p => p.Reference).IsUnique();
+        payments.HasIndex(p => p.GatewayTransactionId).IsUnique();
+        payments.HasIndex(p => p.OrderId).IsUnique().HasFilter("[Status] = 0");
+        payments.HasIndex(p => p.CreatedAt);
+        payments.ToTable(t => t.HasCheckConstraint("CK_PaymentTransactions_Amount", "[Amount] > 0"));
+        orders.HasIndex(o => new { o.PaymentEnvironment, o.PaidAt });
         var items = modelBuilder.Entity<OrderItem>();
         items.Ignore(i => i.LineTotal);
         items.Property(i => i.PackageName).HasMaxLength(100);

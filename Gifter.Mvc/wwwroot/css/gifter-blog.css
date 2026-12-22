@@ -520,3 +520,29 @@
         transition: none !important;
     }
 }
+@media (min-width: 1100px) {
+
+    .gp-nav,
+    .gb-nav {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .gp-nav > :nth-child(2),
+    .gb-nav > :nth-child(2) {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        align-items: center;
+        justify-items: center;
+
+        gap: 32px;
+        white-space: nowrap;
+    }
+}

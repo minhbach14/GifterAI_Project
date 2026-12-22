@@ -9,7 +9,7 @@
             return product.offers.filter(offer => offer && app.safeURL(offer.url) && Number.isFinite(offer.price) && offer.price > 0);
         }
         // Tương thích dữ liệu hội thoại cũ được lưu trong SQLite.
-        if (product.linkType === 'product') return [{ platform: product.merchant, name: product.name, price: product.price, url: product.purchaseUrl }];
+        if (product.linkType === 'product') return [{ platform: product.merchant, name: product.name, price: product.price, url: product.purchaseUrl, imageUrl: product.imageUrl }];
         return [];
     }
 
@@ -20,20 +20,30 @@
         link.querySelector('[data-offer-name]').textContent = offer.name;
         link.querySelector('[data-offer-price]').textContent = app.money(offer.price);
         link.setAttribute('aria-label', `Xem ${offer.name} tại ${offer.platform}, ${app.money(offer.price)}, mở tab mới`);
-        return link;
+        // Lưu offer cụ thể của từng sàn, không lưu ID ý tưởng.
+        const row = document.createElement('div');
+        row.className = 'wishlist-offer-row';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'wishlist-offer-toggle';
+        button.dataset.wishlistOffer = JSON.stringify({
+            platform: offer.platform, name: offer.name, price: offer.price,
+            url: offer.url, imageUrl: offer.imageUrl || null
+        });
+        button.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-label', 'Lưu ' + offer.name);
+        button.innerHTML = app.icon('heart');
+        row.append(link, button);
+        return row;
     }
 
-    function render(product, { featured, saved, imageHtml }) {
+    function render(product, { featured, imageHtml }) {
         const card = cardTemplate.content.firstElementChild.cloneNode(true);
         const find = selector => card.querySelector(selector);
         const imageSlot = find('[data-card-image]');
         // imageHtml được tạo bởi productImage() đã escape dữ liệu và kiểm tra HTTPS.
         imageSlot.outerHTML = imageHtml;
         find('[data-card-badge]').hidden = !featured;
-        const save = find('[data-save]');
-        save.dataset.save = product.id;
-        save.setAttribute('aria-label', `${saved ? 'Bỏ lưu' : 'Lưu'} ${product.ideaName || product.name}`);
-        save.setAttribute('aria-pressed', String(saved));
         const offers = offersFor(product);
         find('[data-card-category]').textContent = `${product.category || 'Quà tặng'} · ${offers.length ? `${offers.length} nơi bán` : 'Ý tưởng Gemini'}`;
         find('[data-card-title]').textContent = product.ideaName || product.name;

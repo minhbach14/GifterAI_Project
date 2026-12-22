@@ -1,0 +1,29 @@
+/* Wishlist – cùng tông tím Gifter, không sửa CSS của Pricing/Cart */
+.wishlist-heart {
+    position:absolute; top:10px; right:10px; z-index:2;
+    width:36px; height:36px; display:grid; place-items:center;
+    border:1px solid #e5dfef; border-radius:50%; background:#fff;
+    color:#665b75; cursor:pointer; padding:0;
+}
+.wishlist-heart .icon {width:19px;height:19px;}
+.wishlist-heart[aria-pressed="true"], .wishlist-offer-toggle[aria-pressed="true"] {color:#6042e8;background:#f2edff;}
+.wishlist-heart[aria-pressed="true"] .icon, .wishlist-offer-toggle[aria-pressed="true"] .icon {fill:currentColor;}
+.wishlist-heart:focus-visible, .wishlist-offer-toggle:focus-visible {outline:2px solid #6042e8;outline-offset:2px;}
+.wishlist-heart:disabled, .wishlist-offer-toggle:disabled {opacity:.6;cursor:wait;}
+.wishlist-offer-row {display:flex;align-items:stretch;gap:6px;min-width:0;}
+.wishlist-offer-row .offer-link {flex:1;min-width:0;}
+.wishlist-offer-toggle {display:grid;place-items:center;align-self:center;flex:none;width:34px;height:34px;border:1px solid #e5dfef;border-radius:50%;background:white;color:#665b75;cursor:pointer;padding:0;}
+.wishlist-offer-toggle .icon {width:17px;height:17px;}
+.wishlist-heading {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px;}
+.wishlist-heading h1 {font-size:clamp(28px,4vw,42px);margin:0 0 4px;}
+.wishlist-heading p {color:var(--muted,#746d80);}
+.wishlist-toolbar {display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;padding:16px;background:var(--cream,#faf9fe);border:1px solid var(--line,#e6e1ef);border-radius:14px;margin-bottom:24px;}
+.wishlist-toolbar label {display:grid;gap:5px;font-size:13px;color:var(--muted,#746d80);}
+.wishlist-toolbar select {min-height:42px;padding:8px 12px;border:1px solid var(--line,#e6e1ef);border-radius:10px;background:#fff;color:#211b2e;}
+.wishlist-clear {margin-left:auto;color:#a23046;border:1px solid #e7cdd4;border-radius:10px;background:#fff;padding:10px 14px;cursor:pointer;}
+.wishlist-page [hidden] {display:none!important;}
+.wishlist-empty-icon .icon {width:40px;height:40px;color:#6042e8;margin-bottom:12px;}
+.wishlist-nav-count {font-weight:700;white-space:nowrap;}
+@media(max-width:600px){.wishlist-toolbar label{flex:1;min-width:130px}.wishlist-clear{margin-left:0}.wishlist-heading .button{width:100%}}
+#wishlist-toast {z-index:1000;}
+#wishlist-toast[hidden] {display:none;}

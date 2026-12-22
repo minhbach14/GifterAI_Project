@@ -13,6 +13,7 @@
             }</tbody>
         </table></div>
         <strong>Tổng: @Model.Total.ToString("N0") ₫</strong>
+        <p><a class="button button-primary" asp-controller="Payment" asp-action="Result" asp-route-orderId="@Model.Id">Thanh toán / trạng thái giao dịch</a></p>
         <div><a asp-action="Index">Lịch sử đơn hàng</a> · <a asp-action="Usage">Lượt AI</a></div>
     </section>
 </main>

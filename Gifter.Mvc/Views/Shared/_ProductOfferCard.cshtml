@@ -2,6 +2,7 @@
 @{
     var vi = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
     var price = Model.Price.ToString("N0", vi) + " đ";
+    var wishlistPayload = System.Text.Json.JsonSerializer.Serialize(new { platform = Model.Platform, name = Model.Name, price = Model.Price, url = Model.Url, imageUrl = Model.ImageUrl });
     var details = new List<string>();
     if (Model.Rating is > 0) { details.Add("★ " + Model.Rating.Value.ToString("0.0", vi)); }
     if (Model.SoldCount is > 0) { details.Add("Đã bán " + Model.SoldCount.Value.ToString("N0", vi)); }
@@ -19,6 +20,10 @@
             <span data-icon="gift" aria-hidden="true"></span>
         }
         <span class="offer-card-platform">@Model.Platform</span>
+        <button type="button" class="wishlist-heart" data-wishlist-offer="@wishlistPayload"
+                aria-pressed="false" aria-label="Lưu @Model.Name" title="Lưu yêu thích">
+            <span data-icon="heart"></span>
+        </button>
     </div>
     <div class="offer-card-body">
         <h3 title="@Model.Name">@Model.Name</h3>

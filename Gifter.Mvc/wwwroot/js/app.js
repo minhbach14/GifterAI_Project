@@ -3,7 +3,6 @@
     'use strict';
     const app = window.GiftApp, $ = id => document.getElementById(id), esc = app.escapeHTML;
 
-    const initialSaved = app.storage.get('saved', []);
     const artwork = $('main-content').dataset;
     const signedIn = artwork.historyEnabled === 'true';
     const isCustomer = artwork.customer === 'true';
@@ -35,7 +34,6 @@
         questions: [],
         filters: {},
 
-        saved: new Set(Array.isArray(initialSaved) ? initialSaved : []),
         lastMessageId: null,
         pendingFind: null,
         pendingRefine: null
@@ -304,26 +302,13 @@
         const grid = $('product-grid');
         grid.replaceChildren(...products.map((product, index) => app.productCard.render(product, {
             featured: index === 0 && order === 'relevance',
-            saved: state.saved.has(product.id),
             imageHtml: productImage(product, 'product-image')
         })));
         app.hydrateIcons(grid);
     }
     // Sắp xếp gợi ý
     $('sort-products').addEventListener('change', () => { if (state.profile) renderProducts(); });
-    // Lưu / Bỏ gợi ý yêu thích
-    $('product-grid').addEventListener('click',event => {
-        const button = event.target.closest('[data-save]');
-        if (!button) return;
-        const id = button.dataset.save;
-        state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id);
-
-        const saved = app.storage.set('saved', [...state.saved]);
-        renderProducts();
-        // Render lại sẽ thay thế các nút cũ, khôi phục tiêu điểm bàn phím về đúng sản phẩm đó.
-        [...$('product-grid').querySelectorAll('[data-save]')].find(el => el.dataset.save === id)?.focus({ preventScroll: true });
-        app.toast(saved ? (state.saved.has(id) ? 'Đã lưu món quà trên trình duyệt này.' : 'Đã bỏ lưu món quà.') : 'Trình duyệt không cho lưu. Lựa chọn chỉ giữ trong phiên này.');
-    });
+    // Wishlist được xử lý tập trung bởi gifter-wishlist.js.
 
     // Lưu đánh giá cho đúng câu trả lời đang được chọn.
     $('conversation').addEventListener('click', async event => {

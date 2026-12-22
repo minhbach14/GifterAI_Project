@@ -15,6 +15,7 @@ public sealed class Order
     public long Total { get; set; } // VND, số nguyên; tổng dùng long tránh tràn
     public OrderStatus Status { get; set; } = OrderStatus.Pending;
     public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Unpaid;
+    public PaymentEnvironment PaymentEnvironment { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? PaidAt { get; set; }
     public List<OrderItem> Items { get; set; } = [];

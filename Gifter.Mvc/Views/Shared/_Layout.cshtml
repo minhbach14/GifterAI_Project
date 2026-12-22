@@ -16,10 +16,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/gifter-account.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/gifter-wishlist.css" asp-append-version="true">
     @await RenderSectionAsync("Styles", required: false)
     <script src="~/js/icon.js" asp-append-version="true" defer></script>
     <script src="~/js/site.js" asp-append-version="true" defer></script>
     <script src="~/js/header.js" asp-append-version="true" defer></script>
+    <script src="~/js/gifter-wishlist.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </head>
 <body>
@@ -27,6 +29,7 @@
     @RenderBody()
     <partial name="_Footer" />
     <div id="toast" class="toast" role="status" hidden></div>
+    <partial name="_WishlistConfig" />
     <noscript><p class="noscript">Bật JavaScript để gửi yêu cầu và xem gợi ý quà.</p></noscript>
 </body>
 </html>

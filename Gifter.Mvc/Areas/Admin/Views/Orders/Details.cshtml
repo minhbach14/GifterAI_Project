@@ -15,15 +15,9 @@
     }</tbody>
 </table>
 <p><strong>Tổng: @Model.Total.ToString("N0") ₫</strong></p>
+<p><a class="btn btn-outline-primary" asp-controller="Payments" asp-action="Index" asp-route-orderId="@Model.Id">Giao dịch VNPAY</a></p>
 @if (Model.Status == OrderStatus.Pending && Model.PaymentStatus == PaymentStatus.Unpaid)
 {
-    if (Env.EnvironmentName == "Development" && Config.GetValue<bool>("Orders:AllowDemoConfirmation"))
-    {
-        <form asp-action="ConfirmDemoPayment" method="post" class="d-inline">
-            <input type="hidden" name="id" value="@Model.Id" />
-            <button type="submit" class="btn btn-success">Xác nhận thanh toán (demo)</button>
-        </form>
-    }
     <form asp-action="Cancel" method="post" class="d-inline">
         <input type="hidden" name="id" value="@Model.Id" />
         <button type="submit" class="btn btn-outline-danger">Hủy đơn chưa thanh toán</button>
