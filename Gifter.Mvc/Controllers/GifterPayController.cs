@@ -11,7 +11,7 @@ namespace Gifter.Mvc.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("GifterPay")]
-public sealed class GifterPayController(GifterPayService payments) : Controller
+public sealed class GifterPayController(GifterPayService payments, AiCartService cart) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index(PaymentRequest request, CancellationToken ct)
@@ -30,6 +30,14 @@ public sealed class GifterPayController(GifterPayService payments) : Controller
         if (CurrentUser.GetId(User) is not int id) return Challenge();
         if (!ModelState.IsValid) return BadRequest("Yêu cầu thanh toán không hợp lệ.");
         var result = await payments.SimulateAsync(id, request, outcome, ct);
+
+        // Accepted cũng có thể là FAILED/CANCELLED; chỉ SUCCESS đã commit mới xóa giỏ.
+        if (result.Accepted && outcome == "SUCCESS")
+        {
+            await HttpContext.Session.LoadAsync(ct);
+            if (cart.CompleteCheckout(id, request.OrderId))
+                await HttpContext.Session.CommitAsync(ct);
+        }
         TempData["PaymentMessage"] = result.Message;
         return RedirectToAction("Result", "Payment", new { orderId = request.OrderId });
     }
